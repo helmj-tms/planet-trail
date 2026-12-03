@@ -1,0 +1,952 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>
+/* VOICE occasion: a classroom game for 6th graders, bright and playful but easy to read
+   IDEA a chunky expedition rover console, school-bus yellow like an old game cartridge, Oregon Trail pacing
+   PICTURE the travel window: an illustrated landscape that changes at every stop and world, rover or ship rolling through it
+   COLOUR sun yellow housing, ink #17152b, white panels, tomato for actions, teal for success, each world brings its own sky
+   TYPE Bungee display + Atkinson Hyperlegible text
+   LAYOUT laptop: scene window + route strip left, supplies and crew right, log and controls under the scene; phone: scene, controls, supplies, crew */
+:root{color-scheme:light;--sun:#ffcf33;--sun2:#ffe07a;--ink:#17152b;--paper:#fff;--tom:#ff5a36;--teal:#0d9a8a;--sky:#4fb8ee;--mute:#57536e;--bad:#c9341a;--soft:#f4f1ff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.08;letter-spacing:-.01em;margin:0 0 10px}
+h2{font-size:clamp(22px,3vw,30px)}
+h3{font-size:18px}
+p{margin:0 0 10px}
+.wrap{padding-block:16px 28px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.btn{font:700 16px/1.1 "Atkinson Hyperlegible",Verdana,sans-serif;padding:11px 16px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);min-height:46px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.btn:hover{background:var(--sun2)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible,.choice:focus-visible,.pos:focus-visible{outline:3px solid var(--tom);outline-offset:3px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.go{background:var(--tom);color:#fff}
+.go:hover{background:#e84823}
+.big{font-size:20px;padding:14px 22px;min-height:56px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.kick{font-weight:700;color:var(--mute);margin:0 0 6px}
+.mute{color:var(--mute)}
+.small{font-size:15px}
+input[type=text],textarea,select{font:16px "Atkinson Hyperlegible",Verdana,sans-serif;border:2px solid var(--ink);border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:110px;resize:vertical}
+label{cursor:pointer}
+.check{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--tom);flex:none}
+.seg{display:inline-flex;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{font:700 15px "Atkinson Hyperlegible",Verdana,sans-serif;border:0;background:#fff;color:var(--ink);padding:9px 12px;min-height:42px;cursor:pointer;border-left:2px solid var(--ink)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tag{display:inline-block;font-size:13px;font-weight:700;border:2px solid var(--ink);border-radius:20px;padding:1px 8px;background:var(--soft);white-space:nowrap}
+/* title */
+.hero{position:relative;height:min(78svh,640px);min-height:440px;border-bottom:4px solid var(--ink);overflow:hidden;background:#7cc8f2}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .copy{position:relative;padding-top:max(28px,env(safe-area-inset-top,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px);max-width:720px}
+.hero h1{font-size:clamp(46px,9vw,96px);color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--ink);margin-bottom:8px}
+.hero .sub{display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:8px 12px;font-weight:700;margin-bottom:16px;max-width:560px}
+.blurb{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.blurb h3{margin-bottom:4px}
+/* setup */
+.setup{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.setup .full{grid-column:1/-1}
+.est{font-family:Bungee,Impact,sans-serif;font-size:44px;line-height:1}
+.est.over{color:var(--bad)}
+.stopgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 18px}
+.stopgrid .check{border-bottom:1px dashed #c9c4dd}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:4px 18px}
+/* crew */
+.profs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.prof{display:flex;flex-direction:column;justify-content:flex-start;border:3px solid var(--ink);border-radius:12px;padding:12px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.prof[aria-pressed=true]{background:var(--ink);color:#fff}
+.prof b{display:block;font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:17px}
+.maker{display:grid;gap:20px;grid-template-columns:minmax(0,240px) minmax(0,1fr);align-items:start}
+.preview{display:grid;gap:10px;justify-items:center;position:sticky;top:12px}
+.preview svg{border:3px solid var(--ink);border-radius:50%;box-shadow:5px 5px 0 var(--ink);width:200px;height:200px}
+.opt{padding:8px 0;border-bottom:1px dashed #c9c4dd}
+.opt>b{display:block;font-size:15px;margin-bottom:6px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:38px;height:38px;border-radius:50%;border:3px solid var(--ink);cursor:pointer}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--sun),0 0 0 6px var(--ink)}
+.pill{font:700 14px "Atkinson Hyperlegible",Verdana,sans-serif;border:2px solid var(--ink);border-radius:20px;background:#fff;color:var(--ink);padding:6px 12px;min-height:38px;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--ink);color:#fff}
+@media(max-width:600px){.maker{grid-template-columns:minmax(0,1fr)}.preview{position:static}}
+.names{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+/* game */
+.topbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.topbar h1{font-size:clamp(20px,2.6vw,28px);margin:0}
+.clock{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700}
+.chip{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:5px 10px;white-space:nowrap}
+.chip.warn{background:var(--tom);color:#fff}
+.game{display:grid;gap:16px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-areas:"view side" "ctl side";align-items:start}
+.view{grid-area:view;padding:0;overflow:hidden}
+.side{grid-area:side;display:grid;gap:16px}
+.ctl{grid-area:ctl;display:grid;gap:12px}
+.scene{position:relative;height:clamp(230px,40vh,400px);border-bottom:3px solid var(--ink);background:#7cc8f2}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.where{position:absolute;left:12px;top:12px;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:6px 10px;max-width:calc(100% - 24px)}
+.where b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:17px;display:block;line-height:1.15}
+.where span{font-size:14px;color:var(--mute)}
+.route{overflow-x:auto;padding:12px 14px 14px}
+.rt{display:flex;align-items:flex-start;min-width:max-content}
+.node{display:flex;flex-direction:column;align-items:center;width:84px;text-align:center;font-size:13px;line-height:1.2}
+.dot{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink);background:#fff;margin-bottom:4px}
+.node.done .dot{background:var(--teal)}
+.node.here .dot{background:var(--tom);box-shadow:0 0 0 4px var(--sun)}
+.link{flex:none;width:26px;height:8px;margin:7px -14px 0;border:2px solid var(--ink);border-radius:4px;background:#fff;position:relative;z-index:0;overflow:hidden}
+.link i{position:absolute;inset:0 auto 0 0;background:var(--teal)}
+.node{position:relative;z-index:1}
+.log{min-height:116px}
+.log p{margin:0 0 6px;padding-left:12px;border-left:4px solid var(--sun)}
+.log p:first-child{border-left-color:var(--tom);font-weight:700}
+.actions{display:grid;gap:12px;grid-template-columns:auto minmax(0,1fr);align-items:center}
+.opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.opts>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700;font-size:15px}
+.sup{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:7px 10px;align-items:center;font-size:15px}
+.sup b{font-weight:700}
+.bar{height:12px;border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal)}
+.bar i.lo{background:var(--tom)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.crew{display:grid;gap:8px}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:8px;align-items:center;font-size:15px}
+.mem .st{font-size:13px;color:var(--mute)}
+.mem .btn{min-height:34px;padding:4px 8px;font-size:13px;box-shadow:2px 2px 0 var(--ink)}
+.gone{opacity:.5}
+.big2{font-family:Bungee,Impact,sans-serif;font-size:26px;line-height:1}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(23,21,43,.6);display:grid;place-items:center;padding:16px;z-index:50}
+.card{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:7px 7px 0 var(--ink);max-width:640px;width:100%;max-height:calc(100svh - 32px);overflow:auto;padding:22px}
+.card.wide{max-width:780px}
+.choices{display:grid;gap:10px;margin:14px 0}
+.choice{font:700 17px/1.3 "Atkinson Hyperlegible",Verdana,sans-serif;text-align:left;padding:12px 14px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;min-height:50px}
+.choice:hover{background:var(--sun2)}
+.choice.ok,.ok{background:#bff0e6!important;border-color:var(--teal)}
+.choice.no,.no{background:#ffd5cb!important;text-decoration:line-through}
+.fb p{margin-bottom:8px}
+.fact{background:var(--soft);border-left:6px solid var(--teal);padding:12px 14px;border-radius:8px;margin:12px 0}
+.stopart{height:150px;border:3px solid var(--ink);border-radius:12px;position:relative;overflow:hidden;margin-bottom:12px}
+.stopart svg{position:absolute;inset:0;width:100%;height:100%}
+/* minis */
+.mg{display:grid;gap:14px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.pcard{font:700 15px "Atkinson Hyperlegible",Verdana,sans-serif;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);padding:8px 10px;cursor:pointer;min-height:44px}
+.pcard[aria-pressed=true]{background:var(--sun);transform:translateY(-3px)}
+.bins{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.bin{border:3px solid var(--ink);border-radius:12px;background:var(--soft);padding:8px;cursor:pointer;min-height:150px;text-align:center;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bin:hover{background:var(--sun2)}
+.bin b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:15px}
+.bin .in{font-size:13px;font-weight:700;border-radius:6px;padding:2px 6px;width:100%}
+.stack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:end}
+.col{border:3px solid var(--ink);border-radius:12px;overflow:hidden;display:flex;flex-direction:column-reverse;min-height:260px;background:repeating-linear-gradient(45deg,#f6f3ea,#f6f3ea 8px,#ece6d6 8px,#ece6d6 16px)}
+.layer{padding:8px 10px;border-top:2px solid var(--ink);font-size:14px;font-weight:700;min-height:52px}
+.layer:last-child{border-top:0}
+.layer small{display:block;font-weight:400}
+.figbox{border:3px solid var(--ink);border-radius:12px;background:#0f1030;overflow:hidden}
+.figbox svg{display:block;width:100%;height:auto}
+.pos{cursor:pointer}
+.pos:hover circle.hit{stroke:var(--sun);stroke-width:4}
+input[type=range]{width:100%;accent-color:var(--tom);height:34px}
+.phases{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.phases button{border:3px solid var(--ink);border-radius:10px;background:#1c1d3d;color:#fff;cursor:pointer;padding:8px 4px;font:700 14px "Atkinson Hyperlegible",Verdana,sans-serif}
+.phases button svg{width:60px;height:60px;display:block;margin:0 auto 4px}
+.lwrap{border:3px solid var(--ink);border-radius:12px;overflow:hidden;height:300px;position:relative}
+.lwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#burn{user-select:none;-webkit-user-select:none;touch-action:none;flex:1 1 220px}
+/* report */
+.rep{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.score{font-family:Bungee,Impact,sans-serif;font-size:clamp(56px,10vw,96px);line-height:1}
+.trow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) max-content;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.notes li{margin-bottom:8px}
+.rep .full{grid-column:1/-1}
+.know{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.aw{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:2px dashed #d8d3ea}
+.aw:first-of-type{border-top:0}
+.aw b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:18px;display:block;line-height:1.15;margin-bottom:3px}
+.aw p{margin:0;font-size:15px}
+.yb{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:6px}
+.ybc{border:3px solid var(--ink);border-radius:12px;padding:12px;background:var(--soft);display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start}
+.ava{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-family:Bungee,Impact,sans-serif;font-size:20px;color:#fff}
+.ybc .nm{font-weight:700;font-size:15px}
+.ybc b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:16px;line-height:1.15;display:block;margin:2px 0 4px}
+.ybc p{margin:0;font-size:14px}
+@keyframes slide{to{transform:translateX(-800px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes flick{50%{opacity:.55}}
+.scene .far{animation:slide 16s linear infinite paused}
+.scene .near{animation:slide 7s linear infinite paused}
+.scene .gd{animation:slide 2.6s linear infinite paused}
+.scene .wheel{transform-box:fill-box;transform-origin:center;animation:spin .7s linear infinite paused}
+.scene .bob{animation:bob .35s ease-in-out infinite paused}
+.scene .flame{animation:flick .15s linear infinite paused;opacity:0}
+.scene.moving .far,.scene.moving .near,.scene.moving .gd,.scene.moving .wheel,.scene.moving .bob,.scene.moving .flame{animation-play-state:running}
+.scene.moving .flame{opacity:1}
+@media(prefers-reduced-motion:reduce){.scene *{animation:none!important}}
+@media(max-width:880px){.game{grid-template-columns:minmax(0,1fr);grid-template-areas:"view" "ctl" "side"}.setup,.rep{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){body{font-size:16px}.actions{grid-template-columns:minmax(0,1fr)}.bins{grid-template-columns:minmax(0,1fr)}.bin{min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:center}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.stack{grid-template-columns:minmax(0,1fr)}.mem{grid-template-columns:minmax(0,1fr) 64px auto}.card{padding:16px}}
+</style></head><body><title>Planet Trail</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bungee&display=swap" rel="stylesheet">
+<style id="pt-style">
+/* VOICE occasion: a classroom game for 6th graders, bright and playful but easy to read
+   IDEA a chunky expedition rover console, school-bus yellow like an old game cartridge, Oregon Trail pacing
+   PICTURE the travel window: an illustrated landscape that changes at every stop and world, rover or ship rolling through it
+   COLOUR sun yellow housing, ink #17152b, white panels, tomato for actions, teal for success, each world brings its own sky
+   TYPE Bungee display + Atkinson Hyperlegible text
+   LAYOUT laptop: scene window + route strip left, supplies and crew right, log and controls under the scene; phone: scene, controls, supplies, crew */
+:root{color-scheme:light;--sun:#ffcf33;--sun2:#ffe07a;--ink:#17152b;--paper:#fff;--tom:#ff5a36;--teal:#0d9a8a;--sky:#4fb8ee;--mute:#57536e;--bad:#c9341a;--soft:#f4f1ff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.08;letter-spacing:-.01em;margin:0 0 10px}
+h2{font-size:clamp(22px,3vw,30px)}
+h3{font-size:18px}
+p{margin:0 0 10px}
+.wrap{padding-block:16px 28px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.btn{font:700 16px/1.1 "Atkinson Hyperlegible",Verdana,sans-serif;padding:11px 16px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);min-height:46px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.btn:hover{background:var(--sun2)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible,.choice:focus-visible,.pos:focus-visible{outline:3px solid var(--tom);outline-offset:3px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.go{background:var(--tom);color:#fff}
+.go:hover{background:#e84823}
+.big{font-size:20px;padding:14px 22px;min-height:56px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.kick{font-weight:700;color:var(--mute);margin:0 0 6px}
+.mute{color:var(--mute)}
+.small{font-size:15px}
+input[type=text],textarea,select{font:16px "Atkinson Hyperlegible",Verdana,sans-serif;border:2px solid var(--ink);border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:110px;resize:vertical}
+label{cursor:pointer}
+.check{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--tom);flex:none}
+.seg{display:inline-flex;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{font:700 15px "Atkinson Hyperlegible",Verdana,sans-serif;border:0;background:#fff;color:var(--ink);padding:9px 12px;min-height:42px;cursor:pointer;border-left:2px solid var(--ink)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tag{display:inline-block;font-size:13px;font-weight:700;border:2px solid var(--ink);border-radius:20px;padding:1px 8px;background:var(--soft);white-space:nowrap}
+/* title */
+.hero{position:relative;height:min(78svh,640px);min-height:440px;border-bottom:4px solid var(--ink);overflow:hidden;background:#7cc8f2}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .copy{position:relative;padding-top:max(28px,env(safe-area-inset-top,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px);max-width:720px}
+.hero h1{font-size:clamp(46px,9vw,96px);color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--ink);margin-bottom:8px}
+.hero .sub{display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:8px 12px;font-weight:700;margin-bottom:16px;max-width:560px}
+.blurb{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.blurb h3{margin-bottom:4px}
+/* setup */
+.setup{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.setup .full{grid-column:1/-1}
+.est{font-family:Bungee,Impact,sans-serif;font-size:44px;line-height:1}
+.est.over{color:var(--bad)}
+.stopgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 18px}
+.stopgrid .check{border-bottom:1px dashed #c9c4dd}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:4px 18px}
+/* crew */
+.profs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.prof{display:flex;flex-direction:column;justify-content:flex-start;border:3px solid var(--ink);border-radius:12px;padding:12px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.prof[aria-pressed=true]{background:var(--ink);color:#fff}
+.prof b{display:block;font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:17px}
+.maker{display:grid;gap:20px;grid-template-columns:minmax(0,240px) minmax(0,1fr);align-items:start}
+.preview{display:grid;gap:10px;justify-items:center;position:sticky;top:12px}
+.preview svg{border:3px solid var(--ink);border-radius:50%;box-shadow:5px 5px 0 var(--ink);width:200px;height:200px}
+.opt{padding:8px 0;border-bottom:1px dashed #c9c4dd}
+.opt>b{display:block;font-size:15px;margin-bottom:6px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:38px;height:38px;border-radius:50%;border:3px solid var(--ink);cursor:pointer}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--sun),0 0 0 6px var(--ink)}
+.pill{font:700 14px "Atkinson Hyperlegible",Verdana,sans-serif;border:2px solid var(--ink);border-radius:20px;background:#fff;color:var(--ink);padding:6px 12px;min-height:38px;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--ink);color:#fff}
+@media(max-width:600px){.maker{grid-template-columns:minmax(0,1fr)}.preview{position:static}}
+.names{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+/* game */
+.topbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.topbar h1{font-size:clamp(20px,2.6vw,28px);margin:0}
+.clock{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700}
+.chip{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:5px 10px;white-space:nowrap}
+.chip.warn{background:var(--tom);color:#fff}
+.game{display:grid;gap:16px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-areas:"view side" "ctl side";align-items:start}
+.view{grid-area:view;padding:0;overflow:hidden}
+.side{grid-area:side;display:grid;gap:16px}
+.ctl{grid-area:ctl;display:grid;gap:12px}
+.scene{position:relative;height:clamp(230px,40vh,400px);border-bottom:3px solid var(--ink);background:#7cc8f2}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.where{position:absolute;left:12px;top:12px;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:6px 10px;max-width:calc(100% - 24px)}
+.where b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:17px;display:block;line-height:1.15}
+.where span{font-size:14px;color:var(--mute)}
+.route{overflow-x:auto;padding:12px 14px 14px}
+.rt{display:flex;align-items:flex-start;min-width:max-content}
+.node{display:flex;flex-direction:column;align-items:center;width:84px;text-align:center;font-size:13px;line-height:1.2}
+.dot{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink);background:#fff;margin-bottom:4px}
+.node.done .dot{background:var(--teal)}
+.node.here .dot{background:var(--tom);box-shadow:0 0 0 4px var(--sun)}
+.link{flex:none;width:26px;height:8px;margin:7px -14px 0;border:2px solid var(--ink);border-radius:4px;background:#fff;position:relative;z-index:0;overflow:hidden}
+.link i{position:absolute;inset:0 auto 0 0;background:var(--teal)}
+.node{position:relative;z-index:1}
+.log{min-height:116px}
+.log p{margin:0 0 6px;padding-left:12px;border-left:4px solid var(--sun)}
+.log p:first-child{border-left-color:var(--tom);font-weight:700}
+.actions{display:grid;gap:12px;grid-template-columns:auto minmax(0,1fr);align-items:center}
+.opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.opts>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700;font-size:15px}
+.sup{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:7px 10px;align-items:center;font-size:15px}
+.sup b{font-weight:700}
+.bar{height:12px;border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal)}
+.bar i.lo{background:var(--tom)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.crew{display:grid;gap:8px}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:8px;align-items:center;font-size:15px}
+.mem .st{font-size:13px;color:var(--mute)}
+.mem .btn{min-height:34px;padding:4px 8px;font-size:13px;box-shadow:2px 2px 0 var(--ink)}
+.gone{opacity:.5}
+.big2{font-family:Bungee,Impact,sans-serif;font-size:26px;line-height:1}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(23,21,43,.6);display:grid;place-items:center;padding:16px;z-index:50}
+.card{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:7px 7px 0 var(--ink);max-width:640px;width:100%;max-height:calc(100svh - 32px);overflow:auto;padding:22px}
+.card.wide{max-width:780px}
+.choices{display:grid;gap:10px;margin:14px 0}
+.choice{font:700 17px/1.3 "Atkinson Hyperlegible",Verdana,sans-serif;text-align:left;padding:12px 14px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;min-height:50px}
+.choice:hover{background:var(--sun2)}
+.choice.ok,.ok{background:#bff0e6!important;border-color:var(--teal)}
+.choice.no,.no{background:#ffd5cb!important;text-decoration:line-through}
+.fb p{margin-bottom:8px}
+.fact{background:var(--soft);border-left:6px solid var(--teal);padding:12px 14px;border-radius:8px;margin:12px 0}
+.stopart{height:150px;border:3px solid var(--ink);border-radius:12px;position:relative;overflow:hidden;margin-bottom:12px}
+.stopart svg{position:absolute;inset:0;width:100%;height:100%}
+/* minis */
+.mg{display:grid;gap:14px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.pcard{font:700 15px "Atkinson Hyperlegible",Verdana,sans-serif;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);padding:8px 10px;cursor:pointer;min-height:44px}
+.pcard[aria-pressed=true]{background:var(--sun);transform:translateY(-3px)}
+.bins{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.bin{border:3px solid var(--ink);border-radius:12px;background:var(--soft);padding:8px;cursor:pointer;min-height:150px;text-align:center;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bin:hover{background:var(--sun2)}
+.bin b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:15px}
+.bin .in{font-size:13px;font-weight:700;border-radius:6px;padding:2px 6px;width:100%}
+.stack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:end}
+.col{border:3px solid var(--ink);border-radius:12px;overflow:hidden;display:flex;flex-direction:column-reverse;min-height:260px;background:repeating-linear-gradient(45deg,#f6f3ea,#f6f3ea 8px,#ece6d6 8px,#ece6d6 16px)}
+.layer{padding:8px 10px;border-top:2px solid var(--ink);font-size:14px;font-weight:700;min-height:52px}
+.layer:last-child{border-top:0}
+.layer small{display:block;font-weight:400}
+.figbox{border:3px solid var(--ink);border-radius:12px;background:#0f1030;overflow:hidden}
+.figbox svg{display:block;width:100%;height:auto}
+.pos{cursor:pointer}
+.pos:hover circle.hit{stroke:var(--sun);stroke-width:4}
+input[type=range]{width:100%;accent-color:var(--tom);height:34px}
+.phases{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.phases button{border:3px solid var(--ink);border-radius:10px;background:#1c1d3d;color:#fff;cursor:pointer;padding:8px 4px;font:700 14px "Atkinson Hyperlegible",Verdana,sans-serif}
+.phases button svg{width:60px;height:60px;display:block;margin:0 auto 4px}
+.lwrap{border:3px solid var(--ink);border-radius:12px;overflow:hidden;height:300px;position:relative}
+.lwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#burn{user-select:none;-webkit-user-select:none;touch-action:none;flex:1 1 220px}
+/* report */
+.rep{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.score{font-family:Bungee,Impact,sans-serif;font-size:clamp(56px,10vw,96px);line-height:1}
+.trow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) max-content;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.notes li{margin-bottom:8px}
+.rep .full{grid-column:1/-1}
+.know{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.aw{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:2px dashed #d8d3ea}
+.aw:first-of-type{border-top:0}
+.aw b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:18px;display:block;line-height:1.15;margin-bottom:3px}
+.aw p{margin:0;font-size:15px}
+.yb{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:6px}
+.ybc{border:3px solid var(--ink);border-radius:12px;padding:12px;background:var(--soft);display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start}
+.ava{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-family:Bungee,Impact,sans-serif;font-size:20px;color:#fff}
+.ybc .nm{font-weight:700;font-size:15px}
+.ybc b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:16px;line-height:1.15;display:block;margin:2px 0 4px}
+.ybc p{margin:0;font-size:14px}
+@keyframes slide{to{transform:translateX(-800px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes flick{50%{opacity:.55}}
+.scene .far{animation:slide 16s linear infinite paused}
+.scene .near{animation:slide 7s linear infinite paused}
+.scene .gd{animation:slide 2.6s linear infinite paused}
+.scene .wheel{transform-box:fill-box;transform-origin:center;animation:spin .7s linear infinite paused}
+.scene .bob{animation:bob .35s ease-in-out infinite paused}
+.scene .flame{animation:flick .15s linear infinite paused;opacity:0}
+.scene.moving .far,.scene.moving .near,.scene.moving .gd,.scene.moving .wheel,.scene.moving .bob,.scene.moving .flame{animation-play-state:running}
+.scene.moving .flame{opacity:1}
+@media(prefers-reduced-motion:reduce){.scene *{animation:none!important}}
+@media(max-width:880px){.game{grid-template-columns:minmax(0,1fr);grid-template-areas:"view" "ctl" "side"}.setup,.rep{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){body{font-size:16px}.actions{grid-template-columns:minmax(0,1fr)}.bins{grid-template-columns:minmax(0,1fr)}.bin{min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:center}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.stack{grid-template-columns:minmax(0,1fr)}.mem{grid-template-columns:minmax(0,1fr) 64px auto}.card{padding:16px}}
+</style>
+
+<div id="app"><div class="wrap"><h1>Planet Trail</h1><p>Loading your expedition…</p><p style="max-width:560px">If this message does not go away, the website you opened this on is blocking the game from running. Download the file (look for a Download button) and open it in Chrome, or ask your teacher for a different link.</p></div></div>
+<div id="modal" hidden></div>
+<script type="application/json" id="pt-cfg">{"v":1796311851792,"def":{"title":"Planet Trail","stops":["canyon","iceland","arctic","himalaya","equator","launch","moon","mars"],"topics":{"plates":1,"time":1,"daynight":1,"seasons":1,"moon":1,"solar":1},"minis":{"plateSort":1,"layerStack":1,"sunSpin":1,"seasonOrbit":1,"moonPhase":1,"lander":1},"difficulty":"normal","quiz":"some","retry":1,"failure":1,"timer":45,"prep":3,"custom":""},"classes":{"period-4":{"name":"Period 4","set":{"title":"Planet Trail","stops":["canyon","iceland","arctic","himalaya","equator","launch","moon","mars"],"topics":{"plates":1,"time":1,"daynight":1,"seasons":1,"moon":1,"solar":1},"minis":{"plateSort":1,"layerStack":1,"sunSpin":1,"seasonOrbit":1,"moonPhase":1,"lander":1},"difficulty":"normal","quiz":"some","retry":1,"failure":1,"timer":45,"prep":3,"custom":""}}},"lock":1}</script>
+<script>
+{
+const SRC=document.currentScript?document.currentScript.textContent:'';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const seeded=s=>()=>(s=s*16807%2147483647)/2147483647;
+const INK='#17152b';
+
+const TOPICS={plates:'Plate tectonics',time:'Geologic time',daynight:'Day & night',seasons:'Seasons',moon:'Moon phases',solar:'Solar system',custom:'Teacher questions'};
+const MINIS={plateSort:'Plate Boundary Sort',layerStack:'Fossil Time Stack',sunSpin:'Spin the Earth',seasonOrbit:'Season Orbit',moonPhase:'Moon Phase Match',lander:'Gravity Lander'};
+
+const BASE={id:'base',name:'Mission Base',place:'Houston, Texas',world:'earth',scene:'base'};
+const STOPS=[
+{id:'sanandreas',name:'San Andreas Fault',place:'California, USA',world:'earth',scene:'fault',topic:'plates',mini:['plateSort'],len:6,dps:3,fact:'Here the Pacific Plate slides northwest past the North American Plate, about 3 to 5 cm a year. Plates sliding sideways past each other form a transform boundary. When the rocks stick and then suddenly slip, the ground shakes.'},
+{id:'canyon',name:'Grand Canyon',place:'Arizona, USA',world:'earth',scene:'canyon',topic:'time',mini:['layerStack'],trade:'Flagstaff Outpost',len:6,dps:3,fact:'The Colorado River has carved down about 1.8 km. Rocks at the bottom are about 1.8 billion years old; the rim rocks are about 270 million years old. In undisturbed layers, the oldest are on the bottom: the law of superposition.'},
+{id:'dinosaur',name:'Dinosaur National Monument',place:'Utah, USA',world:'earth',scene:'dino',topic:'time',mini:[],len:6,dps:3,fact:'About 150 million years ago, in the Jurassic Period of the Mesozoic Era, a river buried dinosaur bones here. Later, mountain building tilted the rock layers on their side, exposing a whole wall of about 1,500 bones.'},
+{id:'iceland',name:'Thingvellir Rift',place:'Iceland',world:'earth',scene:'rift',topic:'plates',mini:['plateSort'],len:6,dps:3,fact:'Iceland sits right on the Mid-Atlantic Ridge. The North American and Eurasian plates pull apart about 2 cm a year, and magma rises to fill the gap. You can stand in the rift valley between two plates.'},
+{id:'arctic',name:'Svalbard',place:'Norway, 78° North',world:'earth',scene:'ice',topic:'seasons',mini:['seasonOrbit'],len:6,dps:3,fact:'From about April 20 to August 23 the Sun never sets here. The North Pole is tilted toward the Sun, so the Arctic keeps spinning in sunlight. In winter the opposite happens: months of darkness.'},
+{id:'himalaya',name:'Mount Everest',place:'Himalayas, Nepal',world:'earth',scene:'peaks',topic:'plates',mini:[],len:6,dps:3,fact:'India has been pushing into Asia for about 50 million years. Neither continent sinks, so the crust crumples upward. Limestone with fossils of sea creatures sits near the top of Everest, 8,849 m high.'},
+{id:'karoo',name:'Karoo Basin',place:'South Africa',world:'earth',scene:'karoo',topic:'plates',mini:[],len:6,dps:3,fact:'Fossils of Mesosaurus, a small freshwater reptile, are found here and in South America. It could not swim across an ocean, so Alfred Wegener argued the continents were once joined in a supercontinent: Pangaea.'},
+{id:'andes',name:'Andes Volcanoes',place:'Chile',world:'earth',scene:'andes',topic:'plates',mini:['plateSort'],len:6,dps:3,fact:'Off the coast, the dense oceanic Nazca Plate dives beneath the South American Plate. This subduction makes a deep ocean trench, and melting rock feeds a chain of volcanoes on land.'},
+{id:'equator',name:'Middle of the World',place:'Quito, Ecuador',world:'earth',scene:'equator',topic:'daynight',mini:['sunSpin'],len:6,dps:3,fact:'Quito sits almost on the equator. Here day and night are each about 12 hours long all year, because the equator is always split evenly between the day side and the night side of Earth.'},
+{id:'launch',name:'Kennedy Space Center',place:'Florida, USA',world:'earth',scene:'launch',topic:'daynight',mini:[],trade:'Launch Pad Supply',len:6,dps:3,fact:'Rockets launch toward the east to borrow speed from Earth\'s spin. In Florida the ground is already moving east at about 1,470 km per hour because Earth rotates once every 24 hours.'},
+{id:'moon',name:'The Moon',place:'Sea of Tranquility',world:'moon',scene:'moon',topic:'moon',mini:['lander','moonPhase'],len:4,dps:1,fact:'Gravity here is about 1/6 of Earth\'s. One Moon day, sunrise to sunrise, lasts about 29.5 Earth days, the same as one cycle of phases. The Moon keeps the same side facing Earth.'},
+{id:'venus',name:'Venus Orbit',place:'Above the clouds',world:'venus',scene:'venus',topic:'solar',mini:[],len:7,dps:30,fact:'Venus spins backward and very slowly: one spin takes 243 Earth days, longer than its 225-day year. Thick carbon dioxide traps heat, so the surface is about 465 °C, hotter than Mercury.'},
+{id:'mars',name:'Olympus Mons',place:'Mars',world:'mars',scene:'mars',topic:'solar',mini:['lander'],trade:'Mars Base Alpha',len:7,dps:40,fact:'Olympus Mons is about 22 km high, nearly 3 times Everest. Mars has no moving plates, so its crust sat over one hot spot while lava piled up. A Mars day (a sol) is 24 h 37 min, and a 25° tilt gives Mars seasons.'},
+{id:'europa',name:'Europa',place:'Moon of Jupiter',world:'europa',scene:'europa',topic:'solar',mini:['lander'],len:9,dps:150,fact:'Europa has an icy crust over a salty ocean. Jupiter\'s gravity squeezes Europa as it orbits, heating its insides. Jupiter spins once about every 10 hours, the shortest day of any planet.'},
+{id:'titan',name:'Titan',place:'Moon of Saturn',world:'titan',scene:'titan',topic:'solar',mini:['lander'],len:9,dps:180,fact:'Titan has a thick orange haze and lakes of liquid methane. Saturn is tilted about 27°, so Titan has seasons, but Saturn\'s year is about 29.5 Earth years, so each season lasts about 7 years.'}
+];
+const STOP={base:BASE};STOPS.forEach(s=>STOP[s.id]=s);
+const WORLD={earth:'Day = 24 hours',space:'In transit',moon:'Day = 29.5 Earth days',venus:'Day = 117 Earth days',mars:'Sol = 24 h 37 min',europa:'Day = 3.5 Earth days',titan:'Day = 16 Earth days'};
+const GRAV={moon:1.62,mars:3.71,europa:1.31,titan:1.35};
+
+const Q=[
+{t:'plates',s:'sanandreas',q:'At the San Andreas Fault, two plates slide past each other sideways. What kind of boundary is this?',a:'Transform',w:['Divergent','Convergent','Subduction zone'],e:'At a transform boundary, plates grind past each other. Crust is neither made nor destroyed, but earthquakes are common.'},
+{t:'plates',s:'iceland',q:'In Iceland, two plates are pulling apart. What kind of boundary is this?',a:'Divergent',w:['Convergent','Transform','Hot spot'],e:'At a divergent boundary, plates move apart and magma rises to make new crust.'},
+{t:'plates',s:'himalaya',q:'The Himalayas formed when India ran into Asia. What kind of boundary built them?',a:'Convergent, continent meets continent',w:['Divergent, plates moving apart','Transform, plates sliding past','A hot spot under one plate'],e:'Two continental plates are both too light to sink, so the crust crumples and stacks up into tall mountains.'},
+{t:'plates',s:'andes',q:'When an ocean plate meets a continental plate, the ocean plate sinks. Why?',a:'Ocean crust is denser',w:['Ocean crust is thicker','Ocean crust is hotter','Ocean crust moves faster'],e:'Oceanic crust (mostly basalt) is denser than continental crust (mostly granite), so it subducts beneath it.'},
+{t:'plates',s:'karoo',q:'Mesosaurus fossils are found in both Africa and South America. What does this support?',a:'The continents were once joined',w:['Mesosaurus swam across the ocean','Rivers carried the fossils across','Sea level used to be much lower everywhere'],e:'Matching fossils, rocks and coastlines were Wegener\'s evidence for continental drift and Pangaea.'},
+{t:'plates',q:'What mostly drives the movement of tectonic plates?',a:'Heat moving through the mantle (convection)',w:['Earth\'s magnetic field','Ocean tides','Wind pushing on mountains'],e:'Heat from deep inside Earth makes mantle rock slowly flow, and sinking plate edges pull plates along.'},
+{t:'plates',q:'About how fast do tectonic plates move?',a:'A few centimeters a year',w:['A few meters a day','A few kilometers a year','They do not move at all'],e:'Roughly as fast as your fingernails grow. Over millions of years that adds up to thousands of kilometers.'},
+{t:'plates',q:'What forms at a mid-ocean ridge?',a:'New ocean floor',w:['A deep ocean trench','Tall continental mountains','Nothing; ridges are inactive'],e:'Magma rises at the ridge and cools into new crust, pushing older sea floor outward: sea-floor spreading.'},
+{t:'plates',q:'Where do most earthquakes and volcanoes happen?',a:'Along plate boundaries',w:['In the middle of plates','Only near the equator','Only in deserts'],e:'Plate edges are where rock is pulled, pushed and scraped. The Pacific "Ring of Fire" is a famous example.'},
+{t:'time',s:'canyon',q:'In the Grand Canyon\'s undisturbed rock layers, where are the oldest rocks?',a:'At the bottom',w:['At the top','In the middle','They are all the same age'],e:'Law of superposition: each layer is laid down on top of the one before it, so the bottom layers are oldest.'},
+{t:'time',s:'dinosaur',q:'Which era is called the "Age of Dinosaurs"?',a:'Mesozoic',w:['Paleozoic','Cenozoic','Precambrian'],e:'The Mesozoic Era ran from about 252 to 66 million years ago.'},
+{t:'time',q:'Which era do we live in today?',a:'Cenozoic',w:['Mesozoic','Paleozoic','Precambrian'],e:'The Cenozoic, the "Age of Mammals," began about 66 million years ago after the dinosaurs (except birds) died out.'},
+{t:'time',q:'About how old is Earth?',a:'About 4.6 billion years',w:['About 6,000 years','About 46 million years','About 460 billion years'],e:'Scientists date Earth using radioactive elements in rocks and meteorites.'},
+{t:'time',q:'Which of these lived earliest?',a:'Trilobites',w:['Stegosaurus','Woolly mammoths','The first humans'],e:'Trilobites appeared over 500 million years ago in the Paleozoic oceans.'},
+{t:'time',q:'A band of cooled magma cuts across several rock layers. How old is it compared with those layers?',a:'Younger',w:['Older','The same age','There is no way to tell'],e:'Something that cuts through rock must be younger than the rock it cuts. Geologists call this cross-cutting.'},
+{t:'time',q:'What makes a good index fossil?',a:'It lived a short time but over a wide area',w:['It lived a very long time in one place','It is very large','It is still alive today'],e:'Index fossils pin down a narrow slice of time, so the same fossil in two places means the rocks are about the same age.'},
+{t:'time',q:'Which span takes up most of Earth\'s history (about 88%)?',a:'Precambrian time',w:['The Paleozoic Era','The Mesozoic Era','The Cenozoic Era'],e:'For most of Earth\'s history, life was tiny and simple.'},
+{t:'time',q:'What most likely ended the Mesozoic Era 66 million years ago?',a:'A huge asteroid impact',w:['An ice age that froze the oceans','Humans hunting','The Moon forming'],e:'A crater about 180 km wide lies buried near Chicxulub, Mexico.'},
+{t:'daynight',s:'equator',q:'At the equator, about how long is daytime all year?',a:'About 12 hours',w:['About 6 hours','About 18 hours','24 hours'],e:'The equator is always split evenly between Earth\'s day side and night side.'},
+{t:'daynight',s:'launch',q:'The Sun appears to rise in the east because Earth spins…',a:'From west to east',w:['From east to west','From north to south','It does not spin'],e:'As Earth turns toward the east, the Sun comes into view on the eastern horizon.'},
+{t:'daynight',q:'What causes day and night?',a:'Earth spinning on its axis',w:['Earth orbiting the Sun','The Sun moving around Earth','The Moon blocking sunlight'],e:'One rotation brings each place into sunlight, then into Earth\'s own shadow.'},
+{t:'daynight',q:'How long does Earth take to spin once?',a:'About 24 hours',w:['About 365 days','About 29.5 days','About 12 hours'],e:'One rotation = one day. One orbit around the Sun = one year.'},
+{t:'daynight',q:'At any moment, how much of Earth is in daylight?',a:'About half',w:['About a quarter','All of it','About three quarters'],e:'The Sun can only light the half of Earth facing it.'},
+{t:'daynight',q:'It is noon in Chicago. What time is it on the exact opposite side of Earth?',a:'About midnight',w:['Also about noon','About 6 AM','About 6 PM'],e:'Opposite sides of Earth are 180° apart. At 15° per hour, that is 12 hours.'},
+{t:'daynight',q:'When are your shadows shortest?',a:'Around midday, when the Sun is highest',w:['At sunrise','At sunset','At midnight'],e:'A high Sun shines down more directly, so shadows shrink.'},
+{t:'seasons',s:'arctic',q:'Why does the Sun stay up all night in the Arctic in June?',a:'The North Pole is tilted toward the Sun',w:['Earth is closest to the Sun in June','The Sun gets bigger in summer','The Arctic spins more slowly'],e:'With the pole leaning toward the Sun, the whole Arctic stays in sunlight as Earth turns.'},
+{t:'seasons',q:'What causes Earth\'s seasons?',a:'The tilt of Earth\'s axis',w:['Earth\'s changing distance from the Sun','The Sun getting hotter and cooler','How fast Earth spins'],e:'Earth is tilted about 23.5°. As it orbits, each hemisphere takes turns leaning toward the Sun.'},
+{t:'seasons',q:'In June it is summer in the Northern Hemisphere. What season is it in Australia?',a:'Winter',w:['Summer','Spring','Fall'],e:'When the north leans toward the Sun, the south leans away.'},
+{t:'seasons',q:'When is Earth closest to the Sun?',a:'Early January',w:['Early July','March','There is no closest point'],e:'Earth is closest in January, during northern winter. That shows distance is not what causes seasons.'},
+{t:'seasons',q:'Why is summer warmer?',a:'Sunlight hits more directly and days are longer',w:['Earth is closer to the Sun','The Sun gives off more light in summer','There are fewer clouds in summer'],e:'Direct rays concentrate energy on a smaller area, and more hours of daylight add up.'},
+{t:'seasons',q:'On an equinox (around March 20 or September 22)…',a:'Day and night are about equal everywhere',w:['It is the longest day of the year','It is summer everywhere','The Sun does not set at the equator'],e:'Neither hemisphere tilts toward the Sun, so sunlight is shared evenly.'},
+{t:'seasons',q:'If Earth\'s axis had no tilt at all, what would happen?',a:'There would be almost no seasons',w:['Seasons would be stronger','Every day would be summer everywhere','Day and night would stop'],e:'Without tilt, each place would get about the same sunlight all year.'},
+{t:'moon',s:'moon',q:'Why does the Moon seem to change shape?',a:'We see different amounts of its sunlit half as it orbits',w:['Earth\'s shadow covers part of it','Clouds block part of it','The Moon actually changes shape'],e:'Half the Moon is always lit by the Sun. Its position in orbit changes how much of that lit half faces us.'},
+{t:'moon',q:'About how long is one full cycle of Moon phases?',a:'About 29.5 days',w:['About 7 days','About 24 hours','About 365 days'],e:'From new moon to new moon is about a month.'},
+{t:'moon',q:'During a new moon, where is the Moon?',a:'Between Earth and the Sun',w:['On the far side of Earth from the Sun','Inside Earth\'s shadow','Behind the Sun'],e:'Its lit side faces away from us, so we see a dark Moon.'},
+{t:'moon',q:'What does "waxing" mean?',a:'The lit part is growing',w:['The lit part is shrinking','The Moon is full','The Moon is hidden'],e:'Waxing phases lead up to the full moon; waning phases follow it.'},
+{t:'moon',q:'Why do we always see the same side of the Moon?',a:'It spins once for every trip around Earth',w:['It does not spin at all','The far side is always dark','Earth\'s gravity stops it spinning'],e:'Spinning and orbiting at the same rate keeps one face pointed at Earth.'},
+{t:'moon',q:'Which phase comes right after the full moon?',a:'Waning gibbous',w:['Waxing gibbous','New moon','First quarter'],e:'After full, the lit part shrinks: waning gibbous, third quarter, waning crescent, then new.'},
+{t:'solar',s:'venus',q:'On Venus, how does one day (one spin) compare with one year?',a:'The day is longer than the year',w:['The day is shorter, like Earth','They are exactly the same','Venus does not spin'],e:'Venus spins once in 243 Earth days but orbits the Sun in 225.'},
+{t:'solar',s:'mars',q:'Why could Olympus Mons grow so much taller than volcanoes on Earth?',a:'Mars\'s crust does not move off the hot spot',w:['Mars has stronger gravity','Mars has more water','Mars is much younger than Earth'],e:'On Earth, plates carry volcanoes away from hot spots (like the Hawaiian chain). On Mars, lava kept piling up in one place.'},
+{t:'solar',s:'europa',q:'What keeps Europa\'s hidden ocean from freezing solid?',a:'Jupiter\'s gravity squeezes and heats it',w:['Sunlight shines through the ice','It is closer to the Sun than Earth','Volcanoes on Jupiter heat it'],e:'This "tidal heating" flexes Europa\'s insides with every orbit.'},
+{t:'solar',s:'titan',q:'Why does each season on Titan last about 7 years?',a:'Saturn takes about 29.5 years to orbit the Sun',w:['Titan spins very slowly','Titan has no tilt','Saturn is very hot'],e:'One orbit makes four seasons. 29.5 years ÷ 4 ≈ 7 years each.'},
+{t:'solar',q:'A Mars year is 687 Earth days. Why is it longer than ours?',a:'Mars is farther out and has a longer path around the Sun',w:['Mars spins more slowly','Mars is smaller','Mars has two moons'],e:'Planets farther from the Sun travel bigger orbits more slowly, so their years are longer.'},
+{t:'solar',q:'What keeps the planets orbiting the Sun?',a:'The Sun\'s gravity',w:['Magnetism','Solar wind','Nothing; they drift'],e:'Gravity constantly pulls each planet toward the Sun while it moves forward, curving its path into an orbit.'},
+{t:'solar',q:'Which planet has the shortest day?',a:'Jupiter',w:['Mercury','Earth','Venus'],e:'Jupiter spins once in just under 10 hours.'},
+{t:'solar',q:'Which planet is the hottest?',a:'Venus',w:['Mercury','Mars','Jupiter'],e:'Venus\'s thick carbon dioxide atmosphere traps heat, a runaway greenhouse effect.'}
+];
+
+const PACE={relaxed:{n:'Relaxed',spd:2,hp:3,wear:.5},steady:{n:'Steady',spd:3,hp:0,wear:1},grueling:{n:'Grueling',spd:4.5,hp:-6,wear:2}};
+const RATION={filling:{n:'Filling',f:1,hp:2},meager:{n:'Meager',f:.7,hp:-1},bare:{n:'Bare bones',f:.45,hp:-5}};
+const DIFF={easy:{n:'Easy',money:1.45,ev:.28,dm:.6,choices:3},normal:{n:'Normal',money:1.12,ev:.4,dm:1,choices:4},hard:{n:'Hard',money:.9,ev:.52,dm:1.4,choices:4}};
+const PROF={
+commander:{n:'Mission Commander',d:'Starts with 30% more credits. No special skills.'},
+geologist:{n:'Geologist',d:'+50% points on plate tectonics and geologic time questions.',b:['plates','time']},
+astronomer:{n:'Astronomer',d:'+50% points on day & night, seasons, Moon and solar system questions.',b:['daynight','seasons','moon','solar']},
+engineer:{n:'Engineer',d:'Always fixes breakdowns without spare parts. Resting repairs the hull.'},
+medic:{n:'Medic',d:'Resting heals twice as much and medkits work better.'}};
+const PRICE={food:{n:'Food',pack:25,cost:25,u:'rations'},fuel:{n:'Fuel',pack:25,cost:25,u:'units'},o2:{n:'Oxygen',pack:20,cost:30,u:'units'},parts:{n:'Spare parts',pack:1,cost:40,u:'part'},meds:{n:'Medkits',pack:1,cost:35,u:'kit'}};
+const NAMES=['Ava','Mateo','Kai','Zoe','Liam','Nia','Diego','Maya','Eli','Priya','Omar','Lucy','Jayden','Ivy','Sam','Rosa'];
+const PRESETS={
+'45-minute class':['canyon','iceland','arctic','himalaya','equator','launch','moon','mars'],
+'Quick (25 min)':['canyon','iceland','equator','launch','moon'],
+'Earth explorer':['sanandreas','canyon','dinosaur','iceland','arctic','himalaya','karoo','andes','equator'],
+'Space voyage':['equator','launch','moon','venus','mars','europa','titan']};
+const DEF={title:'Planet Trail',stops:PRESETS['45-minute class'],topics:{plates:1,time:1,daynight:1,seasons:1,moon:1,solar:1},minis:{plateSort:1,layerStack:1,sunSpin:1,seasonOrbit:1,moonPhase:1,lander:1},difficulty:'normal',quiz:'some',retry:1,failure:0,timer:45,prep:3,custom:''};
+
+let CFG={v:0,def:null,classes:{},lock:1};try{const c=JSON.parse(document.getElementById('pt-cfg').textContent);if(c)CFG=Object.assign(CFG,c)}catch(e){}
+const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+const hashCode=()=>slug(location.hash.slice(1));
+let CLASS='',CLASSMSG='',CANEDIT=!window.claude?.use;
+let SET=load();
+let S=null;
+function load(){const code=hashCode(),c=code&&CFG.classes[code];CLASS=c?String(c.name||code):'';CLASSMSG=code&&code!=='teacher'&&!c?'That class link was not found, so the standard setup is loaded.':'';
+const base=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(JSON.stringify(c?c.set:(CFG.def||{}))));if(c)return base;
+try{const v=JSON.parse(localStorage.getItem('planetTrail.settings')||'null');if(v&&v.v===CFG.v&&v.set)return Object.assign(JSON.parse(JSON.stringify(DEF)),v.set)}catch(e){}return base}
+function save(){try{if(!CLASS)localStorage.setItem('planetTrail.settings',JSON.stringify({v:CFG.v,set:SET}))}catch(e){}}
+const showTeach=()=>!CFG.lock||CANEDIT||hashCode()==='teacher';
+
+function parseCustom(txt){return String(txt||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p.length>=3&&p.every(x=>x)).map(p=>{let t='custom';if(TOPICS[p[0].toLowerCase()]&&p.length>=4){t=p[0].toLowerCase();p=p.slice(1)}return{t,q:p[0],a:p[1],w:p.slice(2,5),e:'',c:1}})}
+function buildRoute(set){let r=STOPS.filter(s=>set.stops.includes(s.id)).map(s=>s.id);if(!r.length)r=PRESETS['45-minute class'].slice();if(r.some(id=>STOP[id].world!=='earth')&&!r.includes('launch')){const i=r.findIndex(id=>STOP[id].world!=='earth');r.splice(i,0,'launch')}return r}
+function miniOn(st,set){return st.mini.filter(m=>set.minis[m]&&(m!=='moonPhase'||set.topics.moon))}
+function estimate(set){const r=buildRoute(set);let m=4;r.forEach(id=>{const s=STOP[id];m+=2+miniOn(s,set).length*1.5+(s.trade?1.5:0)+Math.ceil(s.len/3)*.5});return Math.round(m)}
+
+/* ---------- scenes ---------- */
+const SC={
+base:{sky:['#5db8ee','#d6f2ff'],far:'#8fb1c8',near:'#6f9a63',ground:'#c9b585',sun:1},
+fault:{sky:['#69c0f0','#ecf8ff'],far:'#c9a57a',near:'#a8834f',ground:'#dcbb7e',sun:1},
+canyon:{sky:['#4aaeea','#ffe0ae'],far:'#d97a43',near:'#b4512a',ground:'#e3a065',sun:1},
+dino:{sky:['#5fb6ec','#e9f6ff'],far:'#b99c79',near:'#8c7458',ground:'#cdb48c',sun:1},
+rift:{sky:['#8db7cc','#e8f1f4'],far:'#5d6b74',near:'#3e4f45',ground:'#7a8a5c',sun:0},
+ice:{sky:['#ff9f5a','#ffe9c8'],far:'#dce9f2',near:'#b7cfde',ground:'#f3f8fb',sun:2},
+peaks:{sky:['#3d9fe6','#cdeeff'],far:'#7d8aa0',near:'#59637a',ground:'#a9a291',sun:1},
+karoo:{sky:['#5ab4ea','#fbefd6'],far:'#c08f58',near:'#94693a',ground:'#dbb77c',sun:1},
+andes:{sky:['#5bb3e8','#e3f4ff'],far:'#8a7e86',near:'#5f5560',ground:'#9b8b72',sun:1},
+equator:{sky:['#43b0ee','#dcf6ff'],far:'#2f8a4a',near:'#1f6b37',ground:'#7aa846',sun:1},
+launch:{sky:['#58b8ef','#e2f5ff'],far:'#7fb59a',near:'#4f8f6a',ground:'#cfc39a',sun:1},
+space:{sky:['#07061a','#1b1443'],stars:1},
+moon:{sky:['#03030a','#12121f'],far:'#8e8e95',near:'#727279',ground:'#b9b9bd',stars:1},
+venus:{sky:['#e39a35','#f7dc8e'],far:'#d79a4a',near:'#c27d33',ground:'#e8b765',stars:0},
+mars:{sky:['#d1906a','#f5d3ab'],far:'#b5532c',near:'#90391c',ground:'#c8653e',sun:3},
+europa:{sky:['#04050e','#121a33'],far:'#c9dce8',near:'#a6c0d1',ground:'#e5eff5',stars:1},
+titan:{sky:['#b9681f','#e8ad62'],far:'#9a5a22',near:'#7c4518',ground:'#b27c40'}};
+function ridge(seed,base,amp,k1,k2,sharp){const p=[];const a1=seed*1.7,a2=seed*2.9;for(let x=0;x<=1600;x+=16){const a=Math.sin(2*Math.PI*x/800*k1+a1),b=Math.sin(2*Math.PI*x/800*k2+a2);const v=sharp?(1-Math.abs(a))*.72+(1-Math.abs(b))*.28:(a*.6+b*.4+1)/2;p.push(x+','+(base-amp*v).toFixed(1))}return'M0,360 L'+p.join(' L')+' L1600,360Z'}
+function rover(x){return`<g transform="translate(${x} 286)"><ellipse cx="0" cy="2" rx="70" ry="7" fill="${INK}" opacity=".25"/><g class="bob"><rect x="-70" y="-74" width="64" height="11" rx="2" fill="#2d3a8c" stroke="${INK}" stroke-width="2.5"/><line x1="-38" y1="-63" x2="-38" y2="-52" stroke="${INK}" stroke-width="3"/><rect x="-62" y="-54" width="124" height="36" rx="9" fill="#fff" stroke="${INK}" stroke-width="3"/><rect x="-52" y="-47" width="40" height="17" rx="4" fill="#4fb8ee" stroke="${INK}" stroke-width="2.5"/><rect x="-4" y="-44" width="56" height="11" rx="2" fill="#ff5a36"/><line x1="34" y1="-54" x2="34" y2="-84" stroke="${INK}" stroke-width="3"/><rect x="22" y="-96" width="26" height="14" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="40" cy="-89" r="3.5" fill="#4fb8ee"/></g>${[-44,0,44].map(w=>`<g class="wheel"><circle cx="${w}" cy="-13" r="14" fill="${INK}"/><circle cx="${w}" cy="-13" r="5" fill="#ffcf33"/><rect x="${w-1.5}" y="-25" width="3" height="8" fill="#ffcf33"/></g>`).join('')}</g>`}
+function ship(x,y){return`<g transform="translate(${x} ${y})"><g class="bob"><path class="flame" d="M-78,-8 L-122,0 L-78,8Z" fill="#ffcf33" stroke="#ff5a36" stroke-width="3"/><path d="M-80,-18 L40,-18 Q86,-16 96,0 Q86,16 40,18 L-80,18Z" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M-60,-18 L-84,-40 L-40,-18Z M-60,18 L-84,40 L-40,18Z" fill="#ff5a36" stroke="${INK}" stroke-width="3"/><circle cx="44" cy="-1" r="9" fill="#4fb8ee" stroke="${INK}" stroke-width="3"/><rect x="-40" y="-5" width="60" height="9" fill="#2d3a8c"/></g></g>`}
+function landmark(k){switch(k){
+case'base':return`<g transform="translate(600 286)"><rect x="0" y="-70" width="70" height="70" fill="#e8eef3" stroke="${INK}" stroke-width="3"/><rect x="74" y="-110" width="46" height="110" fill="#fff" stroke="${INK}" stroke-width="3"/>${[0,1,2,3].map(i=>`<rect x="84" y="${-98+i*24}" width="26" height="12" fill="#4fb8ee"/>`).join('')}<path d="M-50,-60 a34,34 0 0 1 60,-10" fill="#fff" stroke="${INK}" stroke-width="3"/><line x1="-20" y1="-60" x2="-20" y2="0" stroke="${INK}" stroke-width="4"/></g>`;
+case'fault':return`<path d="M520,300 L560,322 L600,306 L650,334 L700,318 L760,348 L800,340" fill="none" stroke="${INK}" stroke-width="5"/><path d="M430,286 L480,296 L520,300" fill="none" stroke="${INK}" stroke-width="3"/>`;
+case'canyon':return`<g>${['#c4532a','#e08a4a','#b9472a','#f0a868','#9e3f24'].map((c,i)=>`<path d="M560,${150+i*28} L800,${150+i*28} L800,${178+i*28} L${548-i*6},${178+i*28}Z" fill="${c}" stroke="${INK}" stroke-width="2"/>`).join('')}<path d="M520,292 Q600,300 640,286 L800,300 L800,360 L520,360Z" fill="#4aa7d6"/></g>`;
+case'dino':return`<g transform="translate(560 140) rotate(-14)"><rect x="0" y="0" width="240" height="140" rx="6" fill="#c7a880" stroke="${INK}" stroke-width="3"/>${[[40,40],[110,60],[170,34],[70,100],[160,104]].map(([a,b])=>`<g fill="#fbf4e4" stroke="${INK}" stroke-width="2"><rect x="${a}" y="${b-4}" width="40" height="8" rx="4"/><circle cx="${a}" cy="${b-5}" r="6"/><circle cx="${a}" cy="${b+5}" r="6"/><circle cx="${a+40}" cy="${b-5}" r="6"/><circle cx="${a+40}" cy="${b+5}" r="6"/></g>`).join('')}</g>`;
+case'rift':return`<path d="M600,280 L640,360 L700,360 L660,280Z" fill="#2c3633"/>${[620,700,742].map((x,i)=>`<path d="M${x},280 q-14,-40 6,-80 q18,-36 -4,-76" fill="none" stroke="#fff" stroke-width="${16-i*3}" opacity=".7" stroke-linecap="round"/>`).join('')}`;
+case'ice':return`<path d="M520,286 L560,220 L600,236 L640,190 L700,236 L760,214 L800,240 L800,286Z" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M560,220 L580,286 M640,190 L630,286" stroke="#b7cfde" stroke-width="3"/>`;
+case'peaks':return`<path d="M480,286 L640,70 L800,286Z" fill="#6c7690" stroke="${INK}" stroke-width="3"/><path d="M598,126 L640,70 L684,128 L662,118 L640,138 L620,118Z" fill="#fff" stroke="${INK}" stroke-width="3"/>`;
+case'karoo':return`<path d="M520,286 L550,210 L700,210 L740,286Z" fill="#a8743f" stroke="${INK}" stroke-width="3"/><path d="M546,220 L704,220" stroke="#e0b47a" stroke-width="6"/><g transform="translate(600 320)" fill="none" stroke="${INK}" stroke-width="3"><path d="M0,0 q30,-14 60,0 q20,8 44,-4"/><path d="M10,0 l-4,10 M30,-6 l-2,12 M50,-4 l2,11"/></g>`;
+case'andes':return`<path d="M500,286 L620,120 L660,120 L800,286Z" fill="#6b5f6b" stroke="${INK}" stroke-width="3"/><path d="M620,120 L640,104 L660,120Z" fill="#ff5a36" stroke="${INK}" stroke-width="3"/><circle cx="650" cy="70" r="26" fill="#8f8a94" opacity=".7"/><circle cx="690" cy="40" r="34" fill="#a7a2ab" opacity=".6"/>`;
+case'equator':return`<g transform="translate(640 286)"><path d="M-22,0 L-14,-150 L14,-150 L22,0Z" fill="#f2e7cf" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="-178" r="28" fill="#4fb8ee" stroke="${INK}" stroke-width="3"/><path d="M-28,-178 L28,-178" stroke="#ff5a36" stroke-width="4"/></g><line x1="0" y1="330" x2="800" y2="330" stroke="#ffcf33" stroke-width="6" stroke-dasharray="20 12"/>${[520,760].map(x=>`<g transform="translate(${x} 286)"><path d="M0,0 q6,-60 2,-110" stroke="#7a5a2f" stroke-width="8" fill="none"/><path d="M2,-110 q-40,-6 -56,20 M2,-110 q40,-8 54,22 M2,-110 q-20,-30 -46,-24 M2,-110 q24,-30 48,-20" stroke="#1f6b37" stroke-width="10" fill="none" stroke-linecap="round"/></g>`).join('')}`;
+case'launch':return`<g transform="translate(660 286)"><rect x="-50" y="-10" width="100" height="10" fill="#57536e"/><rect x="34" y="-200" width="14" height="190" fill="#ff5a36" stroke="${INK}" stroke-width="3"/><path d="M-18,-10 L-18,-170 Q0,-215 18,-170 L18,-10Z" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M-18,-40 L-34,-6 L-18,-10Z M18,-40 L34,-6 L18,-10Z" fill="#ff5a36" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="-140" r="7" fill="#4fb8ee" stroke="${INK}" stroke-width="2"/></g>`;
+case'moon':return`<g>${[[560,320,30],[700,300,18],[460,336,14],[760,330,22]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r/3}" fill="#8e8e95" stroke="${INK}" stroke-width="2"/>`).join('')}</g>`;
+case'venus':return`<g>${[0,1,2,3].map(i=>`<path d="M0,${250+i*26} Q200,${236+i*26} 400,${252+i*26} T800,${248+i*26} L800,360 L0,360Z" fill="${['#f0c46e','#e5a94f','#d99440','#c97f33'][i]}" opacity=".95"/>`).join('')}</g>`;
+case'mars':return`<path d="M420,286 Q560,170 640,166 Q720,170 800,240 L800,286Z" fill="#a9461f" stroke="${INK}" stroke-width="3"/><ellipse cx="640" cy="170" rx="34" ry="8" fill="#7d2f12"/>`;
+case'europa':return`<path d="M380,300 l60,20 l40,-10 l70,28 M560,292 l50,14 l70,-6 l60,24 M300,330 l80,-12" fill="none" stroke="#b6553a" stroke-width="4"/>`;
+case'titan':return`<ellipse cx="620" cy="320" rx="150" ry="22" fill="#3d2a1e" stroke="${INK}" stroke-width="3"/>`;
+default:return''}}
+function skyObj(k){const c=SC[k];let s='';if(c.sun===1)s+=`<circle cx="120" cy="70" r="34" fill="#fff4b0" stroke="#ffcf33" stroke-width="10"/>`;if(c.sun===2)s+=`<circle cx="160" cy="236" r="40" fill="#fff4b0" stroke="#ffcf33" stroke-width="12"/>`;if(c.sun===3)s+=`<circle cx="110" cy="70" r="20" fill="#fff8de"/>`;
+if(k==='moon')s+=`<g transform="translate(140 80)"><circle r="40" fill="#2f74c6" stroke="#fff" stroke-width="3"/><path d="M-20,-18 q16,-12 30,4 q-6,14 -24,10Z M6,12 q14,-6 22,8 q-12,10 -24,2Z" fill="#5fae5a"/><path d="M0,-40 A40,40 0 0 0 0,40 A26,40 0 0 1 0,-40Z" fill="#000" opacity=".45"/></g>`;
+if(k==='europa')s+=`<g transform="translate(150 120)"><circle r="110" fill="#d8b78f"/>${[-70,-38,-8,22,54,80].map((y,i)=>`<rect x="-120" y="${y}" width="240" height="${i%2?14:20}" fill="${i%2?'#b07c52':'#e6cfa8'}"/>`).join('')}<ellipse cx="34" cy="40" rx="22" ry="12" fill="#c0563a"/><circle r="110" fill="none" stroke="${INK}" stroke-width="3"/></g>`;
+if(k==='titan')s+=`<g transform="translate(160 90)" opacity=".55"><circle r="46" fill="#f1d9a4"/><ellipse rx="90" ry="16" fill="none" stroke="#f1d9a4" stroke-width="8"/></g>`;
+if(k==='space')s+=`<circle cx="690" cy="110" r="46" fill="#c8653e" stroke="#fff" stroke-width="2" opacity=".85"/><circle cx="90" cy="290" r="28" fill="#2f74c6" opacity=".8"/>`;
+return s}
+function sceneSVG(k){const c=SC[k]||SC.base,r=seeded(k.length*977+13);let s=`<svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.sky[0]}"/><stop offset="1" stop-color="${c.sky[1]}"/></linearGradient></defs><rect width="800" height="360" fill="url(#sk-${k})"/>`;
+if(c.stars){let st='';for(let i=0;i<90;i++)st+=`<circle cx="${(r()*1600).toFixed(0)}" cy="${(r()*(k==='space'?360:260)).toFixed(0)}" r="${(r()*1.6+.4).toFixed(1)}" fill="#fff" opacity="${(r()*.6+.4).toFixed(2)}"/>`;s+=`<g class="${k==='space'?'near':'far'}">${st}</g>`}
+s+=skyObj(k);
+if(k==='space')return s+ship(380,190)+'</svg>';
+const sharp=['peaks','andes','ice','rift'].includes(k);
+s+=`<g class="far"><path d="${ridge(3,sharp?210:232,sharp?110:70,3,7,sharp)}" fill="${c.far}"/></g><g class="near"><path d="${ridge(5,262,sharp?60:38,2,5,0)}" fill="${c.near}"/></g>`;
+s+=`<rect y="280" width="800" height="80" fill="${c.ground}"/><g class="gd">${Array.from({length:22},(_,i)=>`<rect x="${i*73%800+(i>10?800:0)}" y="${296+(i*37%50)}" width="${10+i*7%24}" height="5" rx="2" fill="${INK}" opacity=".15"/>`).join('')}${Array.from({length:22},(_,i)=>`<rect x="${i*73%800+(i>10?0:800)}" y="${296+(i*37%50)}" width="${10+i*7%24}" height="5" rx="2" fill="${INK}" opacity=".15"/>`).join('')}</g>`;
+s+=landmark(k);
+s+=k==='venus'?ship(340,180):rover(250)+(S&&S.look?`<g transform="translate(232 212) scale(.42)"><clipPath id="drv"><rect x="0" y="-20" width="100" height="92"/></clipPath><g clip-path="url(#drv)">${avHead(Object.assign({},DEFLOOK,S.look))}</g></g>`:'');
+return s+'</svg>'}
+function titleSVG(){const r=seeded(42);let st='';for(let i=0;i<60;i++)st+=`<circle cx="${(r()*800).toFixed(0)}" cy="${(r()*120).toFixed(0)}" r="${(r()*1.4+.4).toFixed(1)}" fill="#fff" opacity="${(r()*.7+.3).toFixed(2)}"/>`;
+return`<svg viewBox="0 0 800 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="tsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1748"/><stop offset=".45" stop-color="#3f7fd6"/><stop offset="1" stop-color="#bfe9ff"/></linearGradient></defs><rect width="800" height="460" fill="url(#tsk)"/>${st}<circle cx="700" cy="70" r="26" fill="#e8e8ee" stroke="${INK}" stroke-width="3"/><circle cx="690" cy="64" r="5" fill="#bdbdc6"/><circle cx="708" cy="80" r="4" fill="#bdbdc6"/><circle cx="610" cy="140" r="18" fill="#d0653c" stroke="${INK}" stroke-width="3"/><g transform="translate(730 170)"><circle r="20" fill="#f1d9a4" stroke="${INK}" stroke-width="3"/><ellipse rx="40" ry="8" fill="none" stroke="${INK}" stroke-width="3" transform="rotate(-18)"/></g><path d="${ridge(3,330,90,3,7,1)}" fill="#6c7690"/><path d="${ridge(8,372,46,2,5,0)}" fill="#c4532a"/><rect y="380" width="800" height="80" fill="#e3a065"/><g transform="translate(0 94)">${rover(330)}</g><g transform="translate(650 380)"><rect x="-44" y="-8" width="88" height="8" fill="#57536e"/><path d="M-16,-8 L-16,-150 Q0,-190 16,-150 L16,-8Z" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M-16,-36 L-30,-4 L-16,-8Z M16,-36 L30,-4 L16,-8Z" fill="#ff5a36" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="-124" r="6" fill="#4fb8ee" stroke="${INK}" stroke-width="2"/></g></svg>`}
+
+/* ---------- screens ---------- */
+const app=$('#app');
+function show(screen){if(S)S.screen=screen;window.scrollTo(0,0);({title:vTitle,setup:vSetup,crew:vCrew,game:vGame,report:vReport})[screen]()}
+
+function vTitle(){const est=estimate(SET);app.innerHTML=`<section class="hero">${titleSVG()}<div class="copy"><h1>${esc(SET.title)}</h1><p class="sub">Drive across Earth's plates, dig through deep time, then launch for the planets. Answer field challenges, play mini-games and keep your crew alive.</p>${CLASS?`<p class="sub" style="padding:5px 10px">Class setup: ${esc(CLASS)}</p>`:''}${CLASSMSG?`<p class="sub" style="padding:5px 10px">${esc(CLASSMSG)}</p>`:''}<div class="row"><button class="btn go big" id="start">Start the mission</button>${showTeach()?'<button class="btn big" id="teach">Teacher setup</button>':''}</div></div></section><div class="wrap"><div class="blurb"><div class="panel"><h3>${buildRoute(SET).length} stops · about ${est} min</h3><p class="small">${buildRoute(SET).map(id=>esc(STOP[id].name)).join(' → ')}</p></div><div class="panel"><h3>How to play</h3><p class="small">Buy supplies, then press Continue to travel. At each stop you get a science fact, a field challenge and sometimes a mini-game. Right answers earn credits for more supplies.</p></div><div class="panel"><h3>Topics</h3><p class="small">${Object.keys(SET.topics).filter(t=>SET.topics[t]).map(t=>TOPICS[t]).join(', ')}${parseCustom(SET.custom).length?', plus your teacher\'s questions':''}.</p></div></div></div>`;
+$('#start').onclick=()=>show('crew');if($('#teach'))$('#teach').onclick=()=>{S=S||null;vSetup()}}
+
+function vSetup(){const t=SET;
+const stopRow=s=>`<label class="check"><input type="checkbox" data-stop="${s.id}" ${t.stops.includes(s.id)?'checked':''}><span><b>${esc(s.name)}</b> <span class="mute small">${esc(s.place)}</span><br><span class="tag">${TOPICS[s.topic]}</span> ${s.mini.map(m=>`<span class="tag">${MINIS[m]}</span>`).join(' ')} ${s.trade?'<span class="tag">Supply post</span>':''}</span></label>`;
+app.innerHTML=`<div class="wrap"><div class="topbar"><h1>Teacher setup</h1><div class="row"><button class="btn" id="back">Back to title</button><button class="btn go" id="done">Save and play</button></div></div><div class="setup">
+<div class="panel"><h2>Mission basics</h2><label class="small"><b>Game title</b><input type="text" id="s-title" value="${esc(t.title)}" maxlength="40"></label>
+<p style="margin-top:14px"><b>Difficulty</b></p><div class="seg" id="s-diff">${Object.keys(DIFF).map(k=>`<button data-v="${k}" aria-pressed="${t.difficulty===k}">${DIFF[k].n}</button>`).join('')}</div><p class="small mute" style="margin-top:6px">Easy: more starting credits, gentler events, 3 answer choices.</p>
+<p><b>Radio quizzes while traveling</b></p><div class="seg" id="s-quiz">${['off','some','lots'].map(k=>`<button data-v="${k}" aria-pressed="${t.quiz===k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
+<p style="margin-top:14px"><b>Class timer</b></p><div class="seg" id="s-timer">${[0,25,35,45,50].map(k=>`<button data-v="${k}" aria-pressed="${+t.timer===k}">${k?k+' min':'Off'}</button>`).join('')}</div>
+<p style="margin-top:14px"><b>Time limit for character creation and shopping</b></p><div class="seg" id="s-prep">${[0,2,3,4,5].map(k=>`<button data-v="${k}" aria-pressed="${+(t.prep??3)===k}">${k?k+' min':'Off'}</button>`).join('')}</div><p class="small mute" style="margin-top:6px">When time runs out, students get 30 more seconds in the shop, then Mission Control packs the rover for them.</p>
+<label class="check" style="margin-top:12px"><input type="checkbox" id="s-retry" ${t.retry?'checked':''}><span>Second try on wrong answers (half credit)</span></label>
+<label class="check"><input type="checkbox" id="s-fail" ${t.failure?'checked':''}><span>Missions can fail (out of fuel, broken ship). Off: Mission Control rescues the team for a point penalty.</span></label>
+<h3 style="margin-top:14px">Topics</h3><div class="two">${Object.keys(DEF.topics).map(k=>`<label class="check"><input type="checkbox" data-topic="${k}" ${t.topics[k]?'checked':''}><span>${TOPICS[k]}</span></label>`).join('')}</div>
+<h3 style="margin-top:14px">Mini-games</h3><div class="two">${Object.keys(MINIS).map(k=>`<label class="check"><input type="checkbox" data-mini="${k}" ${t.minis[k]?'checked':''}><span>${MINIS[k]}</span></label>`).join('')}</div></div>
+<div class="panel"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2>Route</h2><p class="small mute">Stops always run in this order. Picking any planet adds the launch site.</p></div><div style="text-align:right"><div class="est" id="est"></div><span class="small mute">estimated play time</span></div></div>
+<div class="row" style="margin:6px 0 10px">${Object.keys(PRESETS).map(p=>`<button class="btn small" data-preset="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+<h3>Earth</h3><div class="stopgrid">${STOPS.filter(s=>s.world==='earth').map(stopRow).join('')}</div><h3 style="margin-top:12px">Space</h3><div class="stopgrid">${STOPS.filter(s=>s.world!=='earth').map(stopRow).join('')}</div></div>
+<div class="panel full"><h2>Your own questions</h2><p class="small">One question per line: <b>question | correct answer | wrong answer | wrong answer | wrong answer</b>. Start a line with a topic name (plates, time, daynight, seasons, moon, solar) to send it to that topic's stops, e.g. <i>seasons | What month is the June solstice? | June | March | December</i>. Other lines show up as radio quizzes.</p><textarea id="s-custom" placeholder="What is the outermost layer of Earth? | Crust | Mantle | Outer core | Inner core">${esc(t.custom)}</textarea><p class="small mute" id="cq"></p>
+</div><div class="panel full" id="links"></div><div class="panel full"><h3>Share these settings with another teacher</h3><div class="row"><input type="text" id="code" readonly style="flex:1 1 260px"><button class="btn" id="copy">Copy code</button></div><div class="row" style="margin-top:8px"><input type="text" id="paste" placeholder="Paste a code from a colleague" style="flex:1 1 260px"><button class="btn" id="load">Load code</button></div><p class="small mute" id="codemsg"></p></div></div></div>`;
+const upd=()=>{const e=estimate(SET),el=$('#est');el.textContent='≈ '+e+' min';el.className='est'+(SET.timer&&e>SET.timer?' over':'');$('#cq').textContent=parseCustom(SET.custom).length+' custom question(s) ready.';try{$('#code').value=btoa(unescape(encodeURIComponent(JSON.stringify(SET))))}catch(er){}save()};
+const seg=(id,key,num)=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{SET[key]=num?+b.dataset.v:b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
+seg('#s-diff','difficulty');seg('#s-quiz','quiz');seg('#s-timer','timer',1);seg('#s-prep','prep',1);
+$('#s-title').oninput=e=>{SET.title=e.target.value.trim()||'Planet Trail';upd()};
+$('#s-retry').onchange=e=>{SET.retry=e.target.checked?1:0;upd()};$('#s-fail').onchange=e=>{SET.failure=e.target.checked?1:0;upd()};
+app.querySelectorAll('[data-topic]').forEach(c=>c.onchange=()=>{SET.topics[c.dataset.topic]=c.checked?1:0;upd()});
+app.querySelectorAll('[data-mini]').forEach(c=>c.onchange=()=>{SET.minis[c.dataset.mini]=c.checked?1:0;upd()});
+app.querySelectorAll('[data-stop]').forEach(c=>c.onchange=()=>{SET.stops=[...app.querySelectorAll('[data-stop]:checked')].map(x=>x.dataset.stop);upd()});
+app.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{SET.stops=PRESETS[b.dataset.preset].slice();app.querySelectorAll('[data-stop]').forEach(c=>c.checked=SET.stops.includes(c.dataset.stop));upd()});
+$('#s-custom').oninput=e=>{SET.custom=e.target.value;upd()};
+$('#copy').onclick=async()=>{const i=$('#code');i.select();try{await navigator.clipboard.writeText(i.value);$('#codemsg').textContent='Copied. Paste it into a message to your team.'}catch(e){$('#codemsg').textContent='Code selected. Press Ctrl+C (or ⌘C) to copy.'}};
+$('#load').onclick=()=>{try{const v=JSON.parse(decodeURIComponent(escape(atob($('#paste').value.trim()))));SET=Object.assign({},DEF,v);save();vSetup();$('#codemsg').textContent='Settings loaded.'}catch(e){$('#codemsg').textContent='That code did not work. Check that you copied all of it.'}};
+$('#back').onclick=()=>vTitle();$('#done').onclick=()=>{save();show('crew')};upd();drawLinks()}
+
+/* ---------- character creator ---------- */
+const SPECIES={human:'Human',robot:'Robot',alien:'Alien',dog:'Space Dog',cat:'Space Cat',dino:'Dinosaur',octo:'Octopus'};
+const SKIN=['#f6d3b3','#e8b58f','#c98e62','#a86b42','#7a4a2b','#4f2f1c'];
+const FUN=['#7bd389','#a98bf2','#4fb8ee','#ff8a5c','#ffcf33','#b0b6c4','#e86a9a','#c9a57a'];
+const HAIRC=['#2a1a12','#6b3e1e','#e8c15a','#c4441c','#3b6fe0','#e86a9a','#e9e9ef'];
+const SUITS=['#ff5a36','#0d9a8a','#4fb8ee','#7a5af0','#17152b','#f5f1e6'];
+const HAIRS={short:'Short',long:'Long',curly:'Curly',bun:'Bun',spiky:'Spiky',none:'None'};
+const ACCS={none:'None',helmet:'Space helmet',glasses:'Glasses',cap:'Cap',party:'Party hat',phones:'Headphones',bow:'Bow'};
+const TOPY={human:22,robot:22,alien:17,dog:23,cat:24,dino:24,octo:16};
+const EYEY={human:45,robot:40,alien:46,dog:41,cat:42,dino:36,octo:38};
+const DEFLOOK={sp:'human',col:2,hair:'short',hc:0,acc:'none',suit:0};
+function avHead(L){const sp=L.sp,k=INK,c=sp==='human'?SKIN[L.col%SKIN.length]:FUN[L.col%FUN.length],h=HAIRC[L.hc%HAIRC.length],T=TOPY[sp],E=EYEY[sp];let s='';
+const eye=(x,y,r=2.8)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${k}"/>`;
+if(sp==='human'){if(L.hair==='long')s+=`<path d="M27,42 Q22,78 34,82 L66,82 Q78,78 73,42Z" fill="${h}" stroke="${k}" stroke-width="2"/>`;
+s+=`<rect x="44" y="58" width="12" height="14" fill="${c}"/><circle cx="30" cy="46" r="5" fill="${c}" stroke="${k}" stroke-width="2"/><circle cx="70" cy="46" r="5" fill="${c}" stroke="${k}" stroke-width="2"/><ellipse cx="50" cy="44" rx="20" ry="22" fill="${c}" stroke="${k}" stroke-width="2.5"/>${eye(42,E)}${eye(58,E)}<path d="M43,54 Q50,60 57,54" fill="none" stroke="${k}" stroke-width="2.5" stroke-linecap="round"/><circle cx="38" cy="52" r="3" fill="#ff8a8a" opacity=".5"/><circle cx="62" cy="52" r="3" fill="#ff8a8a" opacity=".5"/>`;
+const cap=`<path d="M29,42 Q29,20 50,20 Q71,20 71,42 Q64,30 50,31 Q37,30 29,42Z" fill="${h}" stroke="${k}" stroke-width="2"/>`;
+if(L.hair==='short'||L.hair==='long')s+=cap;
+if(L.hair==='bun')s+=`<circle cx="50" cy="17" r="9" fill="${h}" stroke="${k}" stroke-width="2"/>`+cap;
+if(L.hair==='curly')s+=[200,225,250,270,290,315,340].map(a=>`<circle cx="${(50+19*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(40+19*Math.sin(a*Math.PI/180)).toFixed(1)}" r="8.5" fill="${h}" stroke="${k}" stroke-width="2"/>`).join('');
+if(L.hair==='spiky')s+=`<path d="M29,42 L30,22 L38,29 L44,13 L51,27 L58,13 L62,28 L71,21 L71,42 Q50,30 29,42Z" fill="${h}" stroke="${k}" stroke-width="2"/>`}
+if(sp==='robot')s+=`<rect x="44" y="60" width="12" height="12" fill="#8a8fa0"/><line x1="50" y1="22" x2="50" y2="9" stroke="${k}" stroke-width="3"/><circle cx="50" cy="8" r="4.5" fill="${h}" stroke="${k}" stroke-width="2"/><circle cx="27" cy="43" r="4" fill="#8a8fa0" stroke="${k}" stroke-width="2"/><circle cx="73" cy="43" r="4" fill="#8a8fa0" stroke="${k}" stroke-width="2"/><rect x="28" y="22" width="44" height="42" rx="9" fill="${c}" stroke="${k}" stroke-width="2.5"/><rect x="35" y="35" width="11" height="9" rx="2" fill="${h}" stroke="${k}" stroke-width="2"/><rect x="54" y="35" width="11" height="9" rx="2" fill="${h}" stroke="${k}" stroke-width="2"/><rect x="38" y="51" width="24" height="7" rx="2" fill="#fff" stroke="${k}" stroke-width="2"/><path d="M44,51 v7 M50,51 v7 M56,51 v7" stroke="${k}" stroke-width="1.5"/>`;
+if(sp==='alien')s+=`<path d="M41,22 L34,6 M59,22 L66,6" stroke="${k}" stroke-width="2.5"/><circle cx="34" cy="6" r="4.5" fill="${h}" stroke="${k}" stroke-width="2"/><circle cx="66" cy="6" r="4.5" fill="${h}" stroke="${k}" stroke-width="2"/><rect x="45" y="60" width="10" height="12" fill="${c}"/><ellipse cx="50" cy="42" rx="22" ry="25" fill="${c}" stroke="${k}" stroke-width="2.5"/><ellipse cx="41" cy="${E}" rx="6.5" ry="10" fill="${k}" transform="rotate(-22 41 ${E})"/><ellipse cx="59" cy="${E}" rx="6.5" ry="10" fill="${k}" transform="rotate(22 59 ${E})"/><circle cx="39" cy="${E-4}" r="2" fill="#fff"/><circle cx="57" cy="${E-4}" r="2" fill="#fff"/><path d="M46,59 Q50,62 54,59" fill="none" stroke="${k}" stroke-width="2"/>`;
+if(sp==='dog')s+=`<rect x="44" y="58" width="12" height="14" fill="${c}"/><ellipse cx="30" cy="46" rx="7" ry="15" fill="${h}" stroke="${k}" stroke-width="2" transform="rotate(18 30 46)"/><ellipse cx="70" cy="46" rx="7" ry="15" fill="${h}" stroke="${k}" stroke-width="2" transform="rotate(-18 70 46)"/><circle cx="50" cy="44" r="21" fill="${c}" stroke="${k}" stroke-width="2.5"/><ellipse cx="50" cy="54" rx="11" ry="8" fill="#fff" opacity=".75"/>${eye(42,E)}${eye(58,E)}<ellipse cx="50" cy="50" rx="4.5" ry="3.2" fill="${k}"/><path d="M47,58 q3,6 6,0" fill="#ff7a9a" stroke="${k}" stroke-width="1.5"/>`;
+if(sp==='cat')s+=`<rect x="44" y="58" width="12" height="14" fill="${c}"/><path d="M31,34 L32,14 L46,26Z M69,34 L68,14 L54,26Z" fill="${c}" stroke="${k}" stroke-width="2.5" stroke-linejoin="round"/><path d="M34,28 L34,19 L41,25Z M66,28 L66,19 L59,25Z" fill="#ff9ab0"/><circle cx="50" cy="44" r="21" fill="${c}" stroke="${k}" stroke-width="2.5"/><path d="M42,26 l2,7 M50,24 v8 M58,26 l-2,7" stroke="${h}" stroke-width="3" stroke-linecap="round"/><ellipse cx="42" cy="${E}" rx="3" ry="4" fill="${k}"/><ellipse cx="58" cy="${E}" rx="3" ry="4" fill="${k}"/><path d="M47,49 L53,49 L50,53Z" fill="#ff7a9a"/><path d="M50,53 q-3,4 -6,2 M50,53 q3,4 6,2" fill="none" stroke="${k}" stroke-width="1.6"/><path d="M28,48 h12 M28,53 l12,-2 M72,48 h-12 M72,53 l-12,-2" stroke="${k}" stroke-width="1.4"/>`;
+if(sp==='dino')s+=`<rect x="38" y="56" width="18" height="16" fill="${c}"/>${[[30,32],[34,24],[42,19]].map(([x,y])=>`<path d="M${x-5},${y+5} L${x},${y-7} L${x+5},${y+5}Z" fill="${h}" stroke="${k}" stroke-width="2"/>`).join('')}<path d="M30,62 Q22,30 46,24 Q72,20 80,38 Q85,54 66,60 Z" fill="${c}" stroke="${k}" stroke-width="2.5"/><circle cx="56" cy="${E}" r="5" fill="#fff" stroke="${k}" stroke-width="2"/><circle cx="57" cy="${E}" r="2.3" fill="${k}"/><circle cx="76" cy="40" r="1.6" fill="${k}"/><path d="M58,52 Q70,54 80,46" fill="none" stroke="${k}" stroke-width="2"/><path d="M62,52.5 l2,4 l2,-3.6 M70,51.5 l2,4 l2,-4.4" fill="#fff" stroke="${k}" stroke-width="1"/>`;
+if(sp==='octo')s+=`${[[30,1],[70,-1]].map(([x,d])=>`<path d="M${x},54 q${-12*d},10 ${-6*d},22 q${4*d},6 ${9*d},1" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/><path d="M${x},54 q${-12*d},10 ${-6*d},22 q${4*d},6 ${9*d},1" fill="none" stroke="${k}" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>`).join('')}<path d="M26,40 Q26,16 50,16 Q74,16 74,40 Q74,62 50,62 Q26,62 26,40Z" fill="${c}" stroke="${k}" stroke-width="2.5"/>${[[38,24],[62,26],[50,20]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="${h}"/>`).join('')}<circle cx="41" cy="${E}" r="6.5" fill="#fff" stroke="${k}" stroke-width="2"/><circle cx="59" cy="${E}" r="6.5" fill="#fff" stroke="${k}" stroke-width="2"/><circle cx="42" cy="${E+1}" r="3" fill="${k}"/><circle cx="60" cy="${E+1}" r="3" fill="${k}"/><path d="M45,52 Q50,56 55,52" fill="none" stroke="${k}" stroke-width="2"/>`;
+const sc=SUITS[L.suit%SUITS.length],ey=sp==='dino'?[56]:[42,58];
+if(L.acc==='glasses')s+=ey.map(x=>`<circle cx="${x}" cy="${E}" r="7.5" fill="#fff" fill-opacity=".25" stroke="${k}" stroke-width="2.5"/>`).join('')+(ey.length>1?`<path d="M49.5,${E} h1" stroke="${k}" stroke-width="2.5"/>`:'');
+if(L.acc==='cap')s+=`<g transform="translate(0 ${T-22})"><path d="M28,36 Q28,14 50,14 Q72,14 72,36Z" fill="${sc}" stroke="${k}" stroke-width="2.5"/><path d="M62,33 L86,35 Q82,40 62,38Z" fill="${sc}" stroke="${k}" stroke-width="2.5"/><circle cx="50" cy="14" r="3" fill="${k}"/></g>`;
+if(L.acc==='party')s+=`<g transform="translate(0 ${T-22})"><path d="M38,24 L50,-6 L62,24Z" fill="${sc}" stroke="${k}" stroke-width="2.5"/><path d="M42,15 L58,15 M45,7 L55,7" stroke="#ffcf33" stroke-width="3"/><circle cx="50" cy="-7" r="4.5" fill="#ffcf33" stroke="${k}" stroke-width="2"/></g>`;
+if(L.acc==='phones')s+=`<path d="M27,46 Q27,${T-6} 50,${T-6} Q73,${T-6} 73,46" fill="none" stroke="${k}" stroke-width="4"/><rect x="21" y="38" width="10" height="17" rx="4" fill="${sc}" stroke="${k}" stroke-width="2.5"/><rect x="69" y="38" width="10" height="17" rx="4" fill="${sc}" stroke="${k}" stroke-width="2.5"/>`;
+if(L.acc==='bow')s+=`<g transform="translate(66 ${T+4}) rotate(18)"><path d="M0,0 L-11,-7 L-11,7Z M0,0 L11,-7 L11,7Z" fill="${sc}" stroke="${k}" stroke-width="2"/><circle r="3.5" fill="${sc}" stroke="${k}" stroke-width="2"/></g>`;
+if(L.acc==='helmet')s+=`<circle cx="50" cy="42" r="33" fill="#bfe9ff" fill-opacity=".22" stroke="#fff" stroke-width="3"/><path d="M30,26 Q38,14 52,12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>`;
+return s}
+function avatar(L,size=100,bg='#bfe9ff'){L=Object.assign({},DEFLOOK,L);const sc=SUITS[L.suit%SUITS.length];return`<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${bg}"/><g clip-path="circle(50px at 50px 50px)"><path d="M14,104 Q16,72 50,70 Q84,72 86,104Z" fill="${sc}" stroke="${INK}" stroke-width="2.5"/><circle cx="64" cy="86" r="5" fill="#ffcf33" stroke="${INK}" stroke-width="2"/>${avHead(L)}${L.acc==='helmet'?`<ellipse cx="50" cy="74" rx="26" ry="5" fill="#d7dbe4" stroke="${INK}" stroke-width="2"/>`:''}</g></svg>`}
+
+let LOOK=Object.assign({},DEFLOOK),PREP=null;
+function vCrew(){let prof='commander';const nm=shuffle(NAMES).slice(0,4);
+if(SET.prep&&!PREP)PREP={end:Date.now()+SET.prep*60000};
+const sw=(key,vals,lab)=>`<div class="opt"><b>${lab}</b><div class="sw">${vals.map((v,i)=>`<button data-k="${key}" data-v="${i}" aria-label="${lab} ${i+1}" aria-pressed="${LOOK[key]===i}" style="background:${v}"></button>`).join('')}</div></div>`;
+const chips=(key,obj,lab)=>`<div class="opt"><b>${lab}</b><div class="row" style="gap:6px">${Object.keys(obj).map(v=>`<button class="pill" data-k="${key}" data-v="${v}" aria-pressed="${LOOK[key]===v}">${obj[v]}</button>`).join('')}</div></div>`;
+app.innerHTML=`<div class="wrap"><div class="topbar"><h1>Build your crew</h1><div class="row">${PREP?'<span class="chip prepchip"></span>':''}<button class="btn" id="back">Back</button></div></div>
+<div class="panel"><h2>Create your mission leader</h2><div class="maker"><div class="preview"><div id="av"></div><label class="small" style="width:100%"><b>Leader's name</b><input type="text" id="crew0" value="${nm[0]}" maxlength="16"></label><div class="row" style="justify-content:center"><button class="btn" id="rlook">Surprise me</button></div></div><div id="opts"></div></div></div>
+<div class="panel" style="margin-top:16px"><h2>Pick a job</h2><div class="profs">${Object.keys(PROF).map(k=>`<button class="prof" data-p="${k}" aria-pressed="${k===prof}"><b>${PROF[k].n}</b>${PROF[k].d}</button>`).join('')}</div>
+<h2 style="margin-top:20px">Name the rest of the crew</h2><div class="names">${nm.slice(1).map((n,i)=>`<label class="small"><b>Crew member ${i+2}</b><input type="text" id="crew${i+1}" value="${n}" maxlength="16"></label>`).join('')}<label class="small"><b>Rover name</b><input type="text" id="rover" value="Trailblazer" maxlength="20"></label></div>
+<div class="row" style="margin-top:18px"><button class="btn" id="rand">Random names</button><button class="btn go big" id="go">Go to the supply depot</button></div></div></div>`;
+const draw=()=>{$('#av').innerHTML=avatar(LOOK,200);const hu=LOOK.sp==='human';$('#opts').innerHTML=chips('sp',SPECIES,'Species')+sw('col',hu?SKIN:FUN,hu?'Skin tone':'Color')+(hu?chips('hair',HAIRS,'Hair'):'')+((hu&&LOOK.hair==='none')||LOOK.sp==='alien'&&0?'':sw('hc',HAIRC,hu?'Hair color':'Accent color'))+chips('acc',ACCS,'Accessory')+sw('suit',SUITS,'Space suit');
+$('#opts').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;LOOK[k]=['col','hc','suit'].includes(k)?+v:v;if(k==='sp'){LOOK.col=v==='robot'?5:v==='human'?2:Math.floor(Math.random()*FUN.length)}draw()})};draw();
+$('#rlook').onclick=()=>{const r=o=>rnd(Object.keys(o));LOOK={sp:r(SPECIES),col:Math.floor(Math.random()*8),hair:r(HAIRS),hc:Math.floor(Math.random()*HAIRC.length),acc:r(ACCS),suit:Math.floor(Math.random()*SUITS.length)};draw()};
+app.querySelectorAll('.prof').forEach(b=>b.onclick=()=>{prof=b.dataset.p;app.querySelectorAll('.prof').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#rand').onclick=()=>shuffle(NAMES).slice(0,4).forEach((n,i)=>$('#crew'+i).value=n);
+$('#back').onclick=()=>{PREP=null;vTitle()};
+$('#go').onclick=()=>{newGame(prof,[0,1,2,3].map(i=>$('#crew'+i).value.trim()||NAMES[i]),$('#rover').value.trim()||'Trailblazer')};prepTick()}
+function prepTick(){if(!PREP)return;const left=Math.ceil((PREP.end-Date.now())/1000);document.querySelectorAll('.prepchip').forEach(c=>{c.textContent=left>0?`Prep time: ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:'Time is up!';c.classList.toggle('warn',left<=30)});
+if(left>0)return;const go=$('#go');if(go&&MD.hidden&&(!S||S.screen!=='game')){PREP.end=Date.now()+30000;go.click();log('Prep time is up! You have 30 seconds to finish shopping.');render();return}
+if(window.AUTOPACK){const f=window.AUTOPACK;window.AUTOPACK=null;PREP=null;f()}}
+setInterval(prepTick,1000);
+
+/* ---------- game state ---------- */
+function newGame(prof,names,rov){const route=buildRoute(SET);
+S={screen:'game',set:JSON.parse(JSON.stringify(SET)),look:Object.assign({},LOOK),prof,rover:rov,crew:names.map(n=>({name:n,hp:100,on:true})),route,leg:0,prog:0,here:'base',pace:'steady',ration:'filling',food:0,fuel:0,o2:0,parts:0,meds:0,hull:100,money:0,pts:0,day:0,stats:{},notes:[],log:[],used:[],t0:Date.now(),warned:0,timeup:0,reached:0,tally:{},streak:0,customQ:parseCustom(SET.custom)};
+const n=need(0);S.money=Math.round(Object.keys(n).reduce((a,k)=>a+Math.ceil(n[k]/PRICE[k].pack)*PRICE[k].cost,0)*DIFF[S.set.difficulty].money*(prof==='commander'?1.3:1)/50)*50;S.startMoney=S.money;
+log(`The ${S.rover} is parked at Mission Base, Houston. Stock up before you leave.`);
+show('game');store('Mission Base Supply Depot',0,()=>{log('Press Continue to head for '+STOP[S.route[0]].name+'.');render()},true)}
+const alive=()=>S.crew.filter(m=>m.on);
+const pick=()=>rnd(alive());
+const T=(k,n=1)=>{S.tally=S.tally||{};S.tally[k]=(S.tally[k]||0)+n};
+const tag=(m,k)=>{(m.tags=m.tags||[]).push(k);return m};
+const DM=()=>DIFF[S.set.difficulty].dm;
+const hit=n=>Math.round(n*DM());
+const next=()=>STOP[S.route[S.leg]];
+const isSpace=st=>st.world!=='earth';
+function need(from){const n=Math.max(1,S?alive().length:4);let f=0,fu=0,o=0;for(let i=from;i<S.route.length;i++){const st=STOP[S.route[i]],k=Math.ceil(st.len/3),sp=isSpace(st);f+=k*n*3;fu+=k*(sp?20:8);if(sp)o+=k*n*4;if(sp&&i>0&&S.route[i-1]==='launch')fu+=80}return{food:Math.ceil(f*1.15),fuel:Math.ceil(fu*1.1),o2:Math.ceil(o*1.15),parts:2,meds:2}}
+function log(t){S.log.unshift(t);S.log=S.log.slice(0,6)}
+function stat(t,ok){const s=S.stats[t]||(S.stats[t]={c:0,n:0});s.n++;if(ok)s.c++}
+function curScene(){if(S.here)return STOP[S.here].scene;const st=next();return isSpace(st)?'space':st.scene}
+function curWorld(){if(S.here)return STOP[S.here].world;const st=next();return isSpace(st)?'space':'earth'}
+function dateStr(){const d=new Date(2027,2,20+S.day);return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
+function season(){const d=new Date(2027,2,20+S.day),m=d.getMonth(),dd=d.getDate(),v=m*100+dd;return v>=220&&v<520?'Northern spring':v>=520&&v<822?'Northern summer':v>=822&&v<1121?'Northern fall':'Northern winter'}
+
+/* ---------- game view ---------- */
+let sceneKey='';
+function vGame(){sceneKey='';app.innerHTML=`<div class="wrap"><div class="topbar"><h1 id="gt"></h1><div class="clock" id="clock"></div></div><div class="game"><div class="panel view"><div class="scene" id="scene"></div><div class="route" id="route"></div></div><div class="ctl"><div class="panel log" id="log" aria-live="polite"></div><div class="panel"><div class="actions"><button class="btn go big" id="cont">Continue ▶</button><div class="opts"><div>Pace <span class="seg" id="pace">${Object.keys(PACE).map(k=>`<button data-v="${k}">${PACE[k].n}</button>`).join('')}</span></div><div>Rations <span class="seg" id="ration">${Object.keys(RATION).map(k=>`<button data-v="${k}">${RATION[k].n}</button>`).join('')}</span></div></div></div><div class="row" style="margin-top:12px"><button class="btn" id="rest">Rest</button><button class="btn" id="journal">Field journal</button><button class="btn" id="wrap">Wrap up mission</button></div></div></div><div class="side"><div class="panel"><h3>Supplies</h3><div class="sup" id="sup"></div></div><div class="panel"><h3>Crew of the <span id="rv"></span></h3><div class="crew" id="crew"></div></div></div></div></div>`;
+$('#cont').onclick=go;$('#rest').onclick=rest;$('#journal').onclick=journal;$('#wrap').onclick=()=>{const el=modal(`<h2>Wrap up the mission?</h2><p>Your crew will radio in a final report with your score and what you learned so far.</p><div class="row"><button class="btn go" id="y">See mission report</button><button class="btn" id="n">Keep exploring</button></div>`);el.querySelector('#y').onclick=()=>{close();finish('early')};el.querySelector('#n').onclick=close};
+['pace','ration'].forEach(k=>$('#'+k).querySelectorAll('button').forEach(b=>b.onclick=()=>{S[k]=b.dataset.v;render()}));render()}
+function render(){if(!S||S.screen!=='game'||!$('#scene'))return;
+const k=curScene();if(k!==sceneKey){$('#scene').innerHTML=sceneSVG(k)+'<div class="where" id="where"></div>';sceneKey=k}
+const st=next(),here=S.here?STOP[S.here]:null;
+$('#where').innerHTML=here?`<b>${esc(here.name)}</b><span>${esc(here.place)}${(()=>{const nx=S.route[S.route[S.leg]===S.here?S.leg+1:S.leg];return nx?' · next: '+esc(STOP[nx].name):''})()}</span>`:`<b>On the way to ${esc(st.name)}</b><span>${Math.round(S.prog/st.len*100)}% of this leg · ${esc(isSpace(st)?'deep space':st.place)}</span>`;
+$('#gt').textContent=S.set.title;
+const w=curWorld();$('#clock').innerHTML=`<span class="chip">Day ${S.day+1} · ${dateStr()}</span><span class="chip">${w==='earth'?season():esc(WORLD[w])}</span>${S.set.timer?`<span class="chip" id="timer"></span>`:''}`;tick();
+const ids=['base',...S.route];$('#route').innerHTML=`<div class="rt">${ids.map((id,i)=>{const j=i-1;const done=i===0||j<S.leg||(j===S.leg&&S.here===id);const cur=(S.here===id);let link='';if(i>0){const f=j<S.leg||(j===S.leg&&S.here===id)?100:j===S.leg?S.prog/STOP[id].len*100:0;link=`<div class="link"><i style="width:${f}%"></i></div>`}return link+`<div class="node ${done?'done':''} ${cur?'here':''}"><span class="dot"></span>${esc(STOP[id].name)}</div>`}).join('')}</div>`;
+const hr=$('#route .here');if(hr)hr.scrollIntoView({block:'nearest',inline:'center'});
+$('#log').innerHTML=S.log.map(l=>`<p>${esc(l)}</p>`).join('');
+['pace','ration'].forEach(k=>$('#'+k).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S[k])));
+const n=alive().length||1,sp=isSpace(st),per={food:n*3*RATION[S.ration].f,fuel:(sp?20:8)*(S.pace==='grueling'?1.25:1),o2:n*4};
+const row=(lab,v,max,extra)=>`<b>${lab}</b><div class="bar"><i class="${v/max<.25?'lo':''}" style="width:${clamp(v/max*100,0,100)}%"></i></div><span class="num">${extra}</span>`;
+const lasts=k=>Math.floor(S[k]/per[k]);
+$('#sup').innerHTML=row('Food',S.food,Math.max(150,S.food),`${Math.round(S.food)} · ${lasts('food')} legs`)+row('Fuel',S.fuel,Math.max(150,S.fuel),`${Math.round(S.fuel)} · ${lasts('fuel')} legs`)+row('Oxygen',S.o2,Math.max(150,S.o2),`${Math.round(S.o2)}${sp?' · '+lasts('o2')+' legs':''}`)+row('Hull',S.hull,100,Math.round(S.hull)+'%')+`<b>Parts</b><span>${S.parts} spare parts</span><span></span><b>Medkits</b><span>${S.meds}</span><span></span><b>Credits</b><span class="big2">${S.money}</span><span></span><b>Science</b><span class="big2">${S.pts}</span><span></span>`;
+$('#rv').textContent=S.rover;
+$('#crew').innerHTML=S.crew.map((m,i)=>`<div class="mem ${m.on?'':'gone'}"><div>${i===0&&S.look?`<span style="float:left;margin-right:8px">${avatar(S.look,40)}</span>`:''}<b>${esc(m.name)}</b>${i===0?' <span class="tag">'+esc(PROF[S.prof].n)+'</span>':''}<div class="st">${m.on?hpWord(m.hp):'Flown home to recover'}</div></div><div class="bar"><i class="${m.hp<35?'lo':''}" style="width:${m.on?clamp(m.hp,0,100):0}%"></i></div>${m.on&&S.meds>0&&m.hp<100?`<button class="btn" data-med="${i}">Medkit</button>`:'<span></span>'}</div>`).join('');
+$('#crew').querySelectorAll('[data-med]').forEach(b=>b.onclick=()=>{const m=S.crew[+b.dataset.med];S.meds--;T('med');tag(m,'med');m.hp=Math.min(100,m.hp+(S.prof==='medic'?60:40));log(`${m.name} used a medkit and feels better.`);render()})}
+const hpWord=h=>h>75?'Good':h>50?'Fair':h>25?'Poor':'Very poor';
+
+let busy=0;
+function go(){if(busy||!S||$('#modal').hidden===false)return;const st=next();if(!st)return;const sp=isSpace(st);
+if(S.here){if(S.here==='launch'&&sp){if(S.fuel<100){const el=modal(`<h2>Not enough fuel to launch</h2><p>Lifting off takes 80 fuel, plus 20 for each leg in space. You have ${Math.round(S.fuel)}.</p><div class="row"><button class="btn go" id="b">Visit the supply shop</button><button class="btn" id="c">Close</button></div>`);el.querySelector('#b').onclick=()=>{close();store('Launch Pad Supply',S.leg,render)};el.querySelector('#c').onclick=close;return}S.fuel-=80;log(`3, 2, 1… liftoff! The ${S.rover} rides a rocket out of Earth's gravity. Long legs pass while the crew sleeps in hibernation pods.`)}S.here=null}
+const P=PACE[S.pace],fu=Math.round((sp?20:8)*(S.pace==='grueling'?1.25:1));
+if(S.fuel<fu){outOf('fuel');return}
+S.fuel-=fu;S.prog+=P.spd;S.day+=st.dps;eat(1);T('st');T('p_'+S.pace);T('r_'+S.ration);if(S.food<=0)T('starve');
+alive().forEach(m=>{let d=RATION[S.ration].hp+P.hp-Math.random()*3*DM();if(S.food<=0)d-=15;m.hp=clamp(m.hp+d,-50,100)});
+S.hull-=P.wear*(sp?1.2:1);
+busy=1;render();const sc=$('#scene');sc.classList.add('moving');
+setTimeout(()=>{sc.classList.remove('moving');busy=0;
+if(sp&&S.o2<=0){outOf('o2');return}
+if(checks())return;
+if(S.prog>=st.len){S.prog=st.len;arrive(st);return}
+const r=Math.random(),ev=DIFF[S.set.difficulty].ev,qz={off:0,some:.18,lots:.34}[S.set.quiz];
+if(r<ev)event(st);else if(r<ev+qz)radio();else{log(rnd(sp?['Stars drift past the window.','The ship hums along on course.','Mission Control checks in: all systems normal.']:['The rover rumbles on.','Smooth driving today.','The crew sings road songs as the miles roll by.']));render()}},1300)}
+function eat(f){const n=alive().length;S.food=Math.max(0,S.food-n*3*RATION[S.ration].f*f);const st=next();if(st&&isSpace(st)&&!S.here)S.o2=Math.max(0,S.o2-n*4*f)}
+function outOf(what){const lab={fuel:'fuel',o2:'oxygen'}[what];if(S.set.failure){finish(what);return}T('rescue');const el=modal(`<h2>Out of ${lab}!</h2><p>Mission Control sends an emergency supply drone. It costs your team 150 science points.</p><button class="btn go" id="ok">Thanks, Mission Control</button>`);el.querySelector('#ok').onclick=()=>{close();S[what]+=what==='fuel'?40:30;S.pts-=150;if(what==='o2')alive().forEach(m=>m.hp-=10);log(`Emergency ${lab} delivered. −150 points.`);checks();render()}}
+function checks(){T('x',0);S.tally.minHull=Math.min(S.tally.minHull??100,S.hull);const a=alive();a.forEach(m=>{if(m.hp<=0){if(!S.set.failure&&alive().length===1){m.hp=10;return}m.on=false;tag(m,'home');log(`${m.name} was flown home to recover.`)}});
+if(!alive().length){finish('crew');return 1}
+if(S.hull<=0){if(S.set.failure){finish('hull');return 1}T('rescue');S.hull=50;S.pts-=150;log('The hull gave out! A repair crew patched it to 50%. −150 points.')}
+render();return 0}
+function rest(){if(busy)return;T('rest');const sp=!S.here&&isSpace(next());S.day+=2;eat(1);alive().forEach(m=>m.hp=Math.min(100,m.hp+(S.prof==='medic'?30:15)));if(S.prof==='engineer')S.hull=Math.min(100,S.hull+10);if(sp&&S.o2<=0){outOf('o2');return}log('The crew rests for 2 days.'+(S.prof==='engineer'?' Your engineer patches the hull.':''));render()}
+
+/* ---------- modals ---------- */
+const MD=$('#modal');
+function modal(html,cls=''){MD.innerHTML=`<div class="card ${cls}" role="dialog" aria-modal="true">${html}</div>`;MD.hidden=false;const c=MD.firstChild;c.scrollTop=0;const f=c.querySelector('button');if(f)f.focus({preventScroll:true});return c}
+function close(){MD.hidden=true;MD.innerHTML=''}
+
+function event(st){const sp=isSpace(st);const pool=EV.filter(e=>(e.w==='any'||e.w===(sp?'space':'earth')||(e.w==='mars'&&st.id==='mars'))&&(!e.ok||e.ok()));const e=rnd(pool);
+if(!e.c){const txt=e.x();const el=modal(`<p class="kick">Trail event</p><h2>${esc(e.t)}</h2><p>${esc(txt)}</p><button class="btn go" id="ok">OK</button>`);el.querySelector('#ok').onclick=()=>{close();log(e.t+'.');checks()};return}
+const ch=e.c.filter(c=>!c[2]||c[2]());const el=modal(`<p class="kick">Trail event · your choice</p><h2>${esc(e.t)}</h2><p>${esc(e.x)}</p><div class="choices">${ch.map((c,i)=>`<button class="choice" data-i="${i}">${esc(c[0])}</button>`).join('')}</div><div id="res"></div>`);
+el.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{const r=ch[+b.dataset.i][1]();el.querySelectorAll('.choice').forEach(x=>x.disabled=true);b.classList.add('ok');el.querySelector('#res').innerHTML=`<p class="fact">${esc(r)}</p><button class="btn go" id="ok">OK</button>`;el.querySelector('#ok').onclick=()=>{close();log(e.t+': '+r);checks()};el.querySelector('#ok').focus()})}
+const EV=[
+{w:'earth',t:'Earthquake!',x:()=>{T('quake');const d=hit(12);S.hull-=d;return`The ground lurches in a magnitude 5.9 earthquake. Most earthquakes happen along plate boundaries, where plates grind against each other. Hull −${d}.`}},
+{w:'earth',t:'Fossil find',x:()=>{T('fossil');S.pts+=40;S.notes.push({n:'Trail find',f:'Trilobites lived in the oceans from about 520 to 250 million years ago.'});return'You spot a trilobite in a roadside outcrop. Trilobites lived in the oceans from about 520 to 250 million years ago, so this rock is at least that old. +40 science points.'}},
+{w:'earth',t:'Too much sun',x:()=>{const m=tag(pick(),'sun');m.hp-=hit(15);return`${m.name} spent too long outside at midday and got sunburned. UV is strongest around noon, when the Sun is highest in the sky.`}},
+{w:'earth',t:'Trail mix trouble',x:()=>{const m=tag(pick(),'snack');m.hp-=hit(20);return`${m.name} ate some very old trail mix and has a terrible stomachache.`}},
+{w:'earth',t:'Friendly geologists',x:()=>{S.food+=30;S.money+=40;return'A team of field geologists shares a meal and pays 40 credits for your rock photos. Food +30.'}},
+{w:'earth',t:'Volcanic ash ahead',x:'A volcano nearby is erupting, and ash covers the road. Ash is made of tiny, sharp bits of rock and glass.',c:[['Wait 2 days',()=>{T('wait');S.day+=2;eat(.7);return'The ash settles and you roll on safely.'}],['Drive through',()=>{T('ash');const d=hit(20);S.hull-=d;return`Ash grinds into the wheels and filters. Hull −${d}.`}]]},
+{w:'earth',t:'Meltwater river',x:'A fast, icy river of glacier meltwater blocks the route.',c:[['Ford it',()=>{T('ford');if(Math.random()<.55)return'Splash! The rover makes it across.';const f=Math.min(Math.round(S.food),hit(30));S.food-=f;S.hull-=hit(10);return`The current tips the rover. You lose ${f} food and the hull takes a hit.`}],['Bridge it with a spare part',()=>{S.parts--;return'You bolt a spare panel across the narrow spot and cross safely.'},()=>S.parts>0],['Detour (4 days)',()=>{T('wait');S.day+=4;eat(1.2);return'The long way around takes 4 extra days, but nobody gets wet.'}]]},
+{w:'any',t:'Breakdown',x:'A wheel motor burns out.',c:[['Replace it with a spare part',()=>{S.parts--;return'Good as new.'},()=>S.parts>0],['Try to fix it',()=>{T('tape');if(S.prof==='engineer')return'Your engineer rewires it in an hour.';if(Math.random()<.45)return'Some tape and luck do the trick!';S.day+=2;eat(.6);S.hull-=hit(8);return'The repair takes 2 days and the motor still grinds. Hull damaged.'}]]},
+{w:'space',t:'Solar flare!',x:'A burst of radiation streams out from the Sun.',c:[['Hide in the storm shelter',()=>{T('wait');S.day+=2;eat(.6);return'You wait out the flare behind thick water tanks. Everyone is safe.'}],['Keep going',()=>{T('glow');alive().forEach(m=>{tag(m,'glow');m.hp-=hit(15)});return'The crew absorbs a dose of radiation and feels awful.'}]]},
+{w:'space',t:'Micrometeoroid!',x:()=>{if(S.parts>0){S.parts--;return'A grain of space rock pings through the hull. You patch it with a spare part.'}const d=hit(20),o=Math.min(Math.round(S.o2),hit(15));S.hull-=d;S.o2-=o;return`A grain of space rock punches through the hull and you have no spare parts. Hull −${d}, oxygen −${o}.`}},
+{w:'space',t:'Oxygen leak',x:'A valve on an oxygen tank is hissing.',c:[['Fix it with a spare part',()=>{S.parts--;return'Leak sealed.'},()=>S.parts>0],['Tape it and hope',()=>{T('tape');const o=Math.min(Math.round(S.o2),hit(25));S.o2-=o;return`The tape slows the leak, but you lose ${o} oxygen.`}]]},
+{w:'space',t:'Gravity assist',x:'Navigation spots a chance to swing close to a planet. Its gravity can bend your path and speed you up.',c:[['Take the slingshot',()=>{T('sling');S.prog+=2;S.pts+=20;return'Whoosh! Free speed from gravity. +20 science points.'}],['Stay on course',()=>'You stay on the planned route.']]},
+{w:'space',t:'Comet!',x:()=>{T('comet');S.pts+=40;S.notes.push({n:'Space sighting',f:'A comet\'s tail always points away from the Sun.'});return'A comet glides past. Its tail always points away from the Sun, pushed by sunlight and the solar wind. +40 science points.'}},
+{w:'space',t:'Space sickness',x:()=>{const m=tag(pick(),'float');m.hp-=hit(15);return`${m.name} feels dizzy and queasy floating in zero gravity.`}},
+{w:'mars',t:'Dust storm',x:'A huge dust storm is sweeping across Mars. Some grow big enough to cover the whole planet.',c:[['Wait it out (3 days)',()=>{T('wait');S.day+=3;eat(.8);return'The dust settles.'}],['Push on',()=>{T('ash');const d=hit(18);S.hull-=d;return`Dust clogs the solar panels and vents. Hull −${d}.`}]]}];
+
+function qPool(){const on=S.set.topics;return Q.map((q,i)=>({...q,i})).filter(q=>on[q.t]).concat(S.customQ.map((q,i)=>({...q,i:'c'+i})).filter(q=>q.t==='custom'||on[q.t]))}
+function getQ(st){let pool=qPool().filter(q=>!S.used.includes(q.i));if(!pool.length){S.used=[];pool=qPool()}if(!pool.length)return null;let c=st?pool.filter(q=>q.s===st.id):[];if(!c.length&&st)c=pool.filter(q=>q.t===st.topic);if(!c.length)c=pool;const q=rnd(c);S.used.push(q.i);return q}
+function ask(q,kind,done){if(!q){done();return}let wr=shuffle(q.w);if(DIFF[S.set.difficulty].choices===3)wr=wr.slice(0,2);const ch=shuffle([q.a,...wr]);let tries=0;
+const bonus=PROF[S.prof].b&&PROF[S.prof].b.includes(q.t)?1.5:1,base=kind==='radio'?60:100,cr=kind==='radio'?25:30;
+const el=modal(`<p class="kick">${kind==='radio'?'Radio quiz from Mission Control':'Field challenge'} · ${TOPICS[q.t]||''}</p><h2>${esc(q.q)}</h2><div class="choices">${ch.map((c,i)=>`<button class="choice" data-i="${i}">${esc(c)}</button>`).join('')}</div><div class="fb" id="fb"></div>`);
+const fb=el.querySelector('#fb');
+el.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{const ok=ch[+b.dataset.i]===q.a;tries++;if(tries===1){stat(q.t,ok);T(ok?'right':'wrong');S.streak=ok?(S.streak||0)+1:0;S.tally.best=Math.max(S.tally.best||0,S.streak)}if(ok&&tries>1)T('comeback');
+if(ok){const p=Math.round(base*bonus/(tries>1?2:1)),m=Math.round(cr/(tries>1?2:1));S.pts+=p;S.money+=m;b.classList.add('ok');end(`Correct! +${p} science points, +${m} credits.`);log(`Field challenge correct: +${p} points.`)}
+else{b.classList.add('no');b.disabled=true;if(tries===1&&S.set.retry&&ch.length>2){fb.innerHTML='<p><b>Not quite. Try once more for half credit.</b></p>'}else{el.querySelectorAll('.choice').forEach(x=>{if(ch[+x.dataset.i]===q.a)x.classList.add('ok')});end(`The answer is: ${q.a}.`)}}});
+function end(msg){el.querySelectorAll('.choice').forEach(x=>x.disabled=true);fb.innerHTML=`<p><b>${esc(msg)}</b></p>${q.e?`<p class="fact">${esc(q.e)}</p>`:''}<button class="btn go" id="qok">Continue</button>`;const b=el.querySelector('#qok');b.onclick=()=>{close();done()};b.focus()}}
+function radio(){ask(getQ(null),'radio',()=>render())}
+
+function steps(list){const run=()=>{const f=list.shift();if(f)f(run)};run()}
+function arrive(st){S.here=st.id;S.prog=0;S.reached++;log(`Arrived at ${st.name}, ${st.place}.`);render();
+const last=S.leg===S.route.length-1;
+steps([d=>{const el=modal(`<div class="stopart">${sceneSVG(st.scene)}</div><p class="kick">Stop ${S.leg+1} of ${S.route.length} · ${TOPICS[st.topic]}</p><h2>${esc(st.name)}</h2><p class="mute">${esc(st.place)}</p><p class="fact">${esc(st.fact)}</p><button class="btn go" id="ok">Record in field journal</button>`,'wide');el.querySelector('#ok').onclick=()=>{S.notes.push({n:st.name,f:st.fact});close();d()}},
+d=>ask(getQ(st),'stop',d),
+...miniOn(st,S.set).map(m=>d=>MINI[m](st,frac=>{const p=Math.round(150*frac),c=Math.round(60*frac);S.pts+=p;S.money+=c;stat('mini',frac>=.5);if(frac===1)T('perfect');if(frac===0)T('flop');log(`${MINIS[m]}: +${p} points, +${c} credits.`);close();render();d()})),
+d=>{if(st.trade&&!last){const el=modal(`<h2>${esc(st.trade)}</h2><p>This stop has a supply post. You have ${S.money} credits.</p><div class="row"><button class="btn go" id="b">Shop for supplies</button><button class="btn" id="n">No thanks</button></div>`);el.querySelector('#b').onclick=()=>{close();store(st.trade,S.leg+1,d)};el.querySelector('#n').onclick=()=>{close();d()}}else d()},
+()=>{if(last){finish('complete');return}S.leg++;log(`Next stop: ${next().name}. Press Continue when you're ready.`);render()}])}
+
+function store(title,from,done,start){const q={food:0,fuel:0,o2:0,parts:0,meds:0};const n=need(from);const anySpace=S.route.slice(from).some(id=>isSpace(STOP[id]));
+const el=modal(`<div class="row" style="justify-content:space-between"><p class="kick">${start?'Before you leave':'Supply post'}</p>${start&&PREP?'<span class="chip prepchip"></span>':''}</div><h2>${esc(title)}</h2><p class="small">Estimated needs for the rest of the trip at a steady pace: food ${n.food}, fuel ${n.fuel}${anySpace?', oxygen '+n.o2:''}. ${anySpace?'Oxygen is only used in space.':''}</p><div id="rows"></div><div class="row" style="margin-top:14px;justify-content:space-between"><div><b>Total: <span id="tot"></span></b> · you have <b>${S.money}</b> credits</div><div class="row"><button class="btn" id="rec">Fill recommended</button><button class="btn go" id="buy">${start?'Buy and set out':'Buy'}</button>${start?'':'<button class="btn" id="leave">Leave</button>'}</div></div><p class="small mute" id="smsg"></p>`,'wide');
+const cost=()=>Object.keys(q).reduce((a,k)=>a+q[k]*PRICE[k].cost,0);
+const draw=()=>{el.querySelector('#rows').innerHTML=`<div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="text-align:left"><th>Item</th><th>Have</th><th>Pack</th><th style="text-align:center">Buy</th><th class="num">Cost</th></tr>${Object.keys(PRICE).map(k=>`<tr style="border-top:2px solid #e4e0f0"><td style="padding:8px 4px"><b>${PRICE[k].n}</b></td><td class="num">${Math.round(S[k])}</td><td style="white-space:nowrap">${PRICE[k].pack} ${PRICE[k].u} · ${PRICE[k].cost}c</td><td style="text-align:center;white-space:nowrap"><button class="btn" data-k="${k}" data-d="-1" style="min-height:38px;padding:4px 12px" aria-label="Less ${PRICE[k].n}">−</button> <b style="display:inline-block;min-width:2ch">${q[k]}</b> <button class="btn" data-k="${k}" data-d="1" style="min-height:38px;padding:4px 12px" aria-label="More ${PRICE[k].n}">+</button></td><td class="num">${q[k]*PRICE[k].cost}</td></tr>`).join('')}</table></div>`;
+const c=cost();el.querySelector('#tot').textContent=c+' credits';el.querySelector('#buy').disabled=c>S.money;el.querySelector('#smsg').textContent=c>S.money?'That costs more than you have. Remove something.':'';
+el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{q[b.dataset.k]=Math.max(0,q[b.dataset.k]+ +b.dataset.d);draw()})};
+el.querySelector('#rec').onclick=()=>{Object.keys(q).forEach(k=>q[k]=0);['food','fuel','o2','parts','meds'].forEach(k=>{let want=Math.ceil(Math.max(0,n[k]-S[k])/PRICE[k].pack);while(want>0&&cost()+PRICE[k].cost<=S.money){q[k]++;want--}});draw()};
+el.querySelector('#buy').onclick=()=>{const c=cost();if(c>S.money)return;if(start){window.AUTOPACK=null;PREP=null}S.money-=c;T('spent',c);Object.keys(q).forEach(k=>S[k]+=q[k]*PRICE[k].pack);close();log(c?`Bought supplies for ${c} credits.`:'You leave the shop empty-handed.');render();done()};
+if(!start)el.querySelector('#leave').onclick=()=>{close();done()};
+if(start){window.AUTOPACK=()=>{el.querySelector('#rec').click();el.querySelector('#smsg').textContent='Time is up! Mission Control packed the rover for you.';setTimeout(()=>el.querySelector('#buy').click(),1800)};prepTick()}
+draw()}
+
+function journal(){const el=modal(`<h2>Field journal</h2>${S.notes.length?`<ol class="notes">${S.notes.map(n=>`<li><b>${esc(n.n)}:</b> ${esc(n.f)}</li>`).join('')}</ol>`:'<p>No notes yet. Reach your first stop to start your journal.</p>'}<button class="btn go" id="ok">Close</button>`,'wide');el.querySelector('#ok').onclick=close}
+
+/* ---------- timer ---------- */
+function tick(){if(!S||S.screen!=='game'||!S.set.timer)return;const t=$('#timer');if(!t)return;const left=S.set.timer*60-Math.floor((Date.now()-S.t0)/1000);const m=Math.floor(Math.abs(left)/60),s=String(Math.abs(left)%60).padStart(2,'0');t.textContent=(left<0?'Over by ':'')+m+':'+s+(left>=0?' left':'');t.classList.toggle('warn',left<=300);
+if(left<=300&&!S.warned){S.warned=1;log('5 minutes left in class! Head for your next stop or wrap up the mission.');render()}
+if(left<=0&&!S.timeup&&MD.hidden){S.timeup=1;const el=modal(`<h2>Time's up!</h2><p>Class is almost over. Wrap up now to see your mission report, or keep going if your teacher says so.</p><div class="row"><button class="btn go" id="y">See mission report</button><button class="btn" id="n">Keep playing</button></div>`);el.querySelector('#y').onclick=()=>{close();finish('time')};el.querySelector('#n').onclick=close}}
+setInterval(tick,1000);
+
+/* ---------- mini-games ---------- */
+function phaseIcon(f,r=26){const c=r+4;const lit='#fff6cf',dark='#2b2c4f';if(f<.02||f>.98)return`<svg viewBox="0 0 ${c*2} ${c*2}"><circle cx="${c}" cy="${c}" r="${r}" fill="${dark}" stroke="#8b8db8" stroke-width="2"/></svg>`;if(Math.abs(f-.5)<.02)return`<svg viewBox="0 0 ${c*2} ${c*2}"><circle cx="${c}" cy="${c}" r="${r}" fill="${lit}"/></svg>`;
+const rx=(r*Math.abs(Math.cos(2*Math.PI*f))).toFixed(2);let d;if(f<.5){const sw=f<.25?0:1;d=`M${c},${c-r} A${r},${r} 0 0 1 ${c},${c+r} A${rx},${r} 0 0 ${sw} ${c},${c-r}Z`}else{const sw=f>.75?1:0;d=`M${c},${c-r} A${r},${r} 0 0 0 ${c},${c+r} A${rx},${r} 0 0 ${sw} ${c},${c-r}Z`}
+return`<svg viewBox="0 0 ${c*2} ${c*2}"><circle cx="${c}" cy="${c}" r="${r}" fill="${dark}"/><path d="${d}" fill="${lit}"/></svg>`}
+function halfLit(x,y,r,phi,lit,dark){const a1=phi-Math.PI/2,a2=phi+Math.PI/2;return`<circle cx="${x}" cy="${y}" r="${r}" fill="${dark}"/><path d="M${(x+r*Math.cos(a1)).toFixed(1)},${(y+r*Math.sin(a1)).toFixed(1)} A${r},${r} 0 0 1 ${(x+r*Math.cos(a2)).toFixed(1)},${(y+r*Math.sin(a2)).toFixed(1)}Z" fill="${lit}"/>`}
+function rays(x0,ys){return ys.map(y=>`<line x1="${x0}" y1="${y}" x2="${x0+34}" y2="${y}" stroke="#ffcf33" stroke-width="4"/><path d="M${x0+34},${y-6} L${x0+44},${y} L${x0+34},${y+6}Z" fill="#ffcf33"/>`).join('')}
+const MINI={};
+MINI.plateSort=(st,done)=>{const C={div:['Mid-Atlantic Ridge','East African Rift','Iceland rift valley','Red Sea spreading center'],con:['Himalayas','Andes volcanoes','Mariana Trench','Japan\'s volcanoes','Cascade volcanoes'],tra:['San Andreas Fault','Alpine Fault, New Zealand','North Anatolian Fault, Turkey']};const B={div:'Divergent',con:'Convergent',tra:'Transform'};
+const deck=shuffle(Object.keys(C).flatMap(k=>shuffle(C[k]).slice(0,2).map(n=>({n,k}))));let sel=null,score=0,placed=[];
+const icon=k=>{const a=(x,y,dx)=>`<path d="M${x},${y} l${dx},0" stroke="${INK}" stroke-width="3"/><path d="M${x+dx},${y-5} l${dx>0?8:-8},5 l${dx>0?-8:8},5Z" fill="${INK}"/>`;return`<svg viewBox="0 0 100 46" width="100" height="46"><rect x="4" y="16" width="44" height="18" fill="#c9a57a" stroke="${INK}" stroke-width="2"/><rect x="52" y="16" width="44" height="18" fill="#a8834f" stroke="${INK}" stroke-width="2"/>${k==='div'?a(30,8,-18)+a(70,8,18):k==='con'?a(8,8,20)+a(92,8,-20):`<path d="M26,42 l0,-30 M74,4 l0,30" stroke="${INK}" stroke-width="3"/><path d="M21,14 l5,-9 l5,9Z M69,32 l5,9 l5,-9Z" fill="${INK}"/>`}</svg>`};
+const el=modal(`<p class="kick">Mini-game · Plate Boundary Sort</p><h2>Sort the boundaries</h2><p>Tap a place, then tap the kind of plate boundary it sits on.</p><div class="mg"><div class="cards" id="cards"></div><div class="bins">${Object.keys(B).map(k=>`<button class="bin" data-k="${k}">${icon(k)}<b>${B[k]}</b><span class="small">${k==='div'?'plates pull apart':k==='con'?'plates push together':'plates slide past'}</span><div id="in-${k}" style="width:100%;display:grid;gap:4px"></div></button>`).join('')}</div><p id="pmsg" class="fact" hidden></p><div id="pend"></div></div>`,'wide');
+const draw=()=>{el.querySelector('#cards').innerHTML=deck.filter(c=>!placed.includes(c)).map(c=>`<button class="pcard" data-n="${esc(c.n)}" aria-pressed="${sel===c}">${esc(c.n)}</button>`).join('')||'<span class="mute">All sorted!</span>';el.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>{sel=deck.find(c=>c.n===b.dataset.n);draw()})};
+el.querySelectorAll('.bin').forEach(b=>b.onclick=()=>{if(!sel)return;const ok=sel.k===b.dataset.k;if(ok)score++;placed.push(sel);el.querySelector('#in-'+sel.k).insertAdjacentHTML('beforeend',`<span class="in ${ok?'ok':'no'}" style="text-decoration:none">${esc(sel.n)}</span>`);const m=el.querySelector('#pmsg');m.hidden=false;m.textContent=ok?`Yes! ${sel.n} is ${B[sel.k].toLowerCase()}.`:`Not quite: ${sel.n} is a ${B[sel.k].toLowerCase()} boundary. It was moved to the right bin.`;sel=null;draw();
+if(placed.length===deck.length){el.querySelector('#pend').innerHTML=`<p><b>${score} of ${deck.length} correct.</b></p><button class="btn go" id="fin">Collect reward</button>`;el.querySelector('#fin').onclick=()=>done(score/deck.length)}});draw()};
+
+MINI.layerStack=(st,done)=>{const F=[{n:'Stromatolites (bacteria mats)',a:3500,t:'about 3.5 billion years ago',e:'Precambrian',c:'#8c6f9e'},{n:'Trilobites',a:520,t:'about 520 million years ago',e:'Paleozoic',c:'#5f8fb0'},{n:'Giant fern forests',a:300,t:'about 300 million years ago',e:'Paleozoic',c:'#6c9a5b'},{n:'Stegosaurus',a:150,t:'about 150 million years ago',e:'Mesozoic',c:'#d48a3e'},{n:'Tyrannosaurus rex',a:68,t:'about 68 million years ago',e:'Mesozoic',c:'#c9653a'},{n:'Woolly mammoth',a:.4,t:'about 400,000 years ago',e:'Cenozoic',c:'#b0a48a'}];
+const set=shuffle(F).slice(0,5),order=set.slice().sort((a,b)=>b.a-a.a);let stack=[],score=0;
+const el=modal(`<p class="kick">Mini-game · Fossil Time Stack</p><h2>Build the rock column</h2><p>Each fossil is found in its own rock layer. Tap them from <b>oldest</b> to <b>youngest</b>. The oldest layer goes on the bottom.</p><div class="stack"><div class="cards" id="fc" style="flex-direction:column;align-items:stretch"></div><div class="col" id="colm"></div></div><div id="lend" style="margin-top:12px"></div>`,'wide');
+const draw=()=>{el.querySelector('#fc').innerHTML=set.filter(f=>!stack.includes(f)).map(f=>`<button class="pcard" data-n="${esc(f.n)}">${esc(f.n)}</button>`).join('');el.querySelector('#colm').innerHTML=stack.map((f,i)=>`<div class="layer" style="background:${f.c};color:#fff">${esc(f.n)} ${order[i]===f?'✓':'✗'}<small>${f.t} · ${f.e}</small></div>`).join('');
+el.querySelectorAll('#fc .pcard').forEach(b=>b.onclick=()=>{const f=set.find(x=>x.n===b.dataset.n);if(order[stack.length]===f)score++;stack.push(f);draw();if(stack.length===set.length){el.querySelector('#lend').innerHTML=`<p class="fact"><b>${score} of ${set.length} layers in the right place.</b> Oldest to youngest: ${order.map(f=>esc(f.n)).join(' → ')}.</p><button class="btn go" id="fin">Collect reward</button>`;el.querySelector('#fin').onclick=()=>done(score/set.length)}})};draw()};
+
+MINI.sunSpin=(st,done)=>{const T={sunrise:90,noon:180,sunset:270,midnight:0};const rounds=shuffle(Object.keys(T)).slice(0,3);let ri=0,total=0,base=Math.floor(Math.random()*360);
+const el=modal(`<p class="kick">Mini-game · Spin the Earth</p><h2 id="sp-h"></h2><p>You're looking down at Earth from above the North Pole. Earth spins counterclockwise. Drag the slider to turn Earth, then lock in.</p><div class="figbox" id="sp-fig"></div><input type="range" id="spin" min="0" max="359" value="0" aria-label="Rotate Earth"><div class="row"><button class="btn go" id="lock">Lock in</button><span id="sp-r" class="small"></span></div><div id="sp-msg"></div>`,'wide');
+const cx=200,cy=150,R=100;const fig=th=>{const a=th*Math.PI/180,x=cx+(R-10)*Math.cos(a),y=cy-(R-10)*Math.sin(a);return`<svg viewBox="0 0 400 300">${rays(10,[80,120,160,200,240])}<text x="16" y="58" fill="#ffcf33" font-size="16" font-weight="700">Sunlight</text>${halfLit(cx,cy,R,Math.PI,'#4fb8ee','#16245a')}<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#fff" stroke-width="2"/><text x="${cx-70}" y="${cy+6}" fill="${INK}" font-size="16" font-weight="700">DAY</text><text x="${cx+30}" y="${cy+6}" fill="#fff" font-size="16" font-weight="700">NIGHT</text><circle cx="${cx}" cy="${cy}" r="5" fill="#fff"/><path d="M${cx+22},${cy-30} A36,36 0 0 1 ${cx-28},${cy-24}" fill="none" stroke="#ffcf33" stroke-width="3"/><path d="M${cx-34},${cy-30} l4,12 l8,-10Z" fill="#ffcf33"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="#ff5a36" stroke="#fff" stroke-width="3"/><text x="${(cx+(R+22)*Math.cos(a)).toFixed(1)}" y="${(cy-(R+22)*Math.sin(a)+5).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Quito</text></svg>`};
+const sl=el.querySelector('#spin');const th=()=>(base+ +sl.value)%360;
+const setup=()=>{el.querySelector('#sp-h').textContent=`Round ${ri+1} of 3: turn Earth so it's ${rounds[ri].toUpperCase()} in Quito`;el.querySelector('#sp-fig').innerHTML=fig(th());el.querySelector('#sp-msg').innerHTML='';el.querySelector('#lock').disabled=false};
+sl.oninput=()=>{el.querySelector('#sp-fig').innerHTML=fig(th())};
+el.querySelector('#lock').onclick=()=>{const t=th(),want=T[rounds[ri]];let err=Math.abs(t-want)%360;if(err>180)err=360-err;const f=err<15?1:err<35?.6:err<60?.3:0;total+=f;const h=((t-180)/15+12+48)%24,hh=Math.floor(h),mm=Math.round((h-hh)*60/10)*10;const clock=`${((hh+11)%12)+1}:${String(mm%60).padStart(2,'0')} ${hh<12?'AM':'PM'}`;
+el.querySelector('#lock').disabled=true;el.querySelector('#sp-msg').innerHTML=`<p class="fact"><b>${f===1?'Spot on!':f>0?'Close!':'Not quite.'}</b> Your spot puts Quito at about <b>${clock}</b>. ${rounds[ri]==='noon'?'Noon is when Quito faces straight at the Sun.':rounds[ri]==='midnight'?'Midnight is when Quito faces directly away from the Sun.':rounds[ri]==='sunrise'?'Sunrise is when Earth\'s spin carries Quito from night into day.':'Sunset is when Earth\'s spin carries Quito from day into night.'} Each hour, Earth turns 15°.</p><button class="btn go" id="nx">${ri<2?'Next round':'Collect reward'}</button>`;el.querySelector('#nx').onclick=()=>{ri++;if(ri<3){base=Math.floor(Math.random()*360);sl.value=0;setup()}else done(total/3)}};setup()};
+
+MINI.seasonOrbit=(st,done)=>{const P={L:[60,140],T:[220,52],R:[380,140],B:[220,228]};const all=[{p:'the June solstice: summer in the Northern Hemisphere',a:['L']},{p:'the December solstice: winter in the Northern Hemisphere',a:['R']},{p:'summer in the Southern Hemisphere',a:['R']},{p:'winter in the Southern Hemisphere',a:['L']},{p:'an equinox: day and night about equal everywhere',a:['T','B']}];
+const rounds=shuffle(all.slice(0,4)).slice(0,2).concat(all[4]);let ri=0,sc=0;const SX=220,SY=140;
+const earth=(k)=>{const[x,y]=P[k],phi=Math.atan2(SY-y,SX-x),dx=Math.sin(23.5*Math.PI/180)*30,dy=Math.cos(23.5*Math.PI/180)*30;return`<g class="pos" data-k="${k}" tabindex="0" role="button" aria-label="Earth position ${k}"><circle class="hit" cx="${x}" cy="${y}" r="34" fill="transparent" stroke="transparent"/>${halfLit(x,y,22,phi,'#4fb8ee','#16245a')}<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="#fff" stroke-width="2"/><line x1="${x-dx}" y1="${y+dy}" x2="${x+dx}" y2="${y-dy}" stroke="#fff" stroke-width="3"/><text x="${x+dx+4}" y="${y-dy-2}" fill="#fff" font-size="14" font-weight="700">N</text></g>`};
+const el=modal(`<p class="kick">Mini-game · Season Orbit</p><h2 id="so-h"></h2><p>Earth's axis always tilts the same way in space (toward the North Star). Tap the Earth that matches.</p><div class="figbox"><svg viewBox="0 0 440 280" id="so-svg"><ellipse cx="${SX}" cy="${SY}" rx="160" ry="88" fill="none" stroke="#8b8db8" stroke-width="2" stroke-dasharray="6 6"/><circle cx="${SX}" cy="${SY}" r="30" fill="#ffcf33" stroke="#fff4b0" stroke-width="8"/><text x="${SX}" y="${SY+6}" text-anchor="middle" font-size="16" font-weight="700" fill="${INK}">Sun</text>${Object.keys(P).map(earth).join('')}</svg></div><div id="so-msg"></div>`,'wide');
+const setup=()=>{el.querySelector('#so-h').textContent=`Round ${ri+1} of 3: where is Earth during ${rounds[ri].p}?`;el.querySelector('#so-msg').innerHTML='';el.querySelectorAll('.pos .hit').forEach(c=>c.setAttribute('stroke','transparent'))};
+let lock=0;el.querySelectorAll('.pos').forEach(g=>{const f=()=>{if(lock)return;lock=1;const k=g.dataset.k,ok=rounds[ri].a.includes(k);if(ok)sc++;rounds[ri].a.forEach(a=>el.querySelector(`.pos[data-k="${a}"] .hit`).setAttribute('stroke','#0d9a8a'));if(!ok)g.querySelector('.hit').setAttribute('stroke','#ff5a36');
+el.querySelector('#so-msg').innerHTML=`<p class="fact"><b>${ok?'Correct!':'Not this one.'}</b> ${rounds[ri].a[0]==='L'?'On the left, the North Pole leans toward the Sun: northern summer, southern winter.':rounds[ri].a[0]==='R'?'On the right, the North Pole leans away from the Sun: northern winter, southern summer.':'At the top and bottom, neither pole leans toward the Sun, so both hemispheres get equal light.'}</p><button class="btn go" id="nx">${ri<2?'Next round':'Collect reward'}</button>`;el.querySelector('#nx').onclick=()=>{lock=0;ri++;if(ri<3)setup();else done(sc/3)}};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});setup()};
+
+MINI.moonPhase=(st,done)=>{const N=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Third quarter','Waning crescent'];const rounds=shuffle([0,1,2,3,4,5,6,7]).slice(0,3);let ri=0,sc=0;
+const el=modal(`<p class="kick">Mini-game · Moon Phase Match</p><h2 id="mp-h"></h2><p>Sunlight comes from the left. The Moon orbits counterclockwise. What phase do people on Earth see?</p><div class="figbox" id="mp-fig"></div><div class="phases" id="mp-o" style="margin-top:12px"></div><div id="mp-msg"></div>`,'wide');
+const setup=()=>{const k=rounds[ri],a=(180+45*k)*Math.PI/180,cx=230,cy=130,R=90,mx=cx+R*Math.cos(a),my=cy-R*Math.sin(a);
+el.querySelector('#mp-h').textContent=`Round ${ri+1} of 3`;
+el.querySelector('#mp-fig').innerHTML=`<svg viewBox="0 0 400 260">${rays(8,[60,100,140,180,220])}<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#8b8db8" stroke-width="2" stroke-dasharray="5 6"/>${halfLit(cx,cy,26,Math.PI,'#4fb8ee','#16245a')}<text x="${cx}" y="${cy+46}" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Earth</text>${halfLit(+mx.toFixed(1),+my.toFixed(1),14,Math.PI,'#fff6cf','#3b3c63')}<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="20" fill="none" stroke="#ff5a36" stroke-width="3"/></svg>`;
+const opts=shuffle([k,...shuffle([0,1,2,3,4,5,6,7].filter(x=>x!==k)).slice(0,3)]);
+el.querySelector('#mp-o').innerHTML=opts.map(o=>`<button data-o="${o}">${phaseIcon(o/8)}${N[o]}</button>`).join('');el.querySelector('#mp-msg').innerHTML='';
+el.querySelectorAll('#mp-o button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.o===k;if(ok)sc++;el.querySelectorAll('#mp-o button').forEach(x=>{x.disabled=true;if(+x.dataset.o===k)x.style.outline='4px solid #0d9a8a'});if(!ok)b.style.outline='4px solid #ff5a36';
+el.querySelector('#mp-msg').innerHTML=`<p class="fact"><b>${ok?'Correct!':'Not quite.'}</b> It's a ${N[k].toLowerCase()}. ${k===0?'The Moon is between Earth and the Sun, so its lit side faces away from us.':k===4?'The Moon is on the far side of Earth, so we see its whole lit half.':k<4?'The lit part we see is growing (waxing), lit on the right.':'The lit part we see is shrinking (waning), lit on the left.'}</p><button class="btn go" id="nx">${ri<2?'Next round':'Collect reward'}</button>`;el.querySelector('#nx').onclick=()=>{ri++;if(ri<3)setup();else done(sc/3)}})};setup()};
+
+MINI.lander=(st,done)=>{const g=GRAV[st.id]||1.62,H0=100,TH=g*3,ff=Math.sqrt(2*g*H0).toFixed(0),fe=Math.sqrt(2*9.8*H0).toFixed(0);const col={moon:['#05050c','#b9b9bd'],mars:['#d1906a','#c8653e'],europa:['#04050e','#e5eff5'],titan:['#b9681f','#b27c40']}[st.id]||['#05050c','#b9b9bd'];
+const el=modal(`<p class="kick">Mini-game · Gravity Lander</p><h2>Land softly on ${esc(st.name)}</h2><p>Gravity here is <b>${g} m/s²</b> (Earth: 9.8). Hold the engine button (or the space bar) to slow your fall. Touch down slower than 3 m/s. You get 2 tries.</p><div class="lwrap"><canvas id="lc"></canvas></div><div class="row" style="margin-top:12px"><button class="btn go big" id="burn">Start descent</button></div><div id="lres"></div>`,'wide');
+const cv=el.querySelector('#lc'),cx=cv.getContext('2d');let W,Hh,dpr;const size=()=>{dpr=window.devicePixelRatio||1;W=cv.clientWidth;Hh=cv.clientHeight;cv.width=W*dpr;cv.height=Hh*dpr;cx.setTransform(dpr,0,0,dpr,0,0)};size();
+let alt=H0,v=0,fuel=100,on=false,run=false,last=0,tries=0,best=0,raf=0;const stars=Array.from({length:40},()=>[Math.random(),Math.random()*.7]);
+const draw=()=>{cx.fillStyle=col[0];cx.fillRect(0,0,W,Hh);cx.fillStyle='#fff';stars.forEach(([a,b])=>cx.fillRect(a*W,b*Hh,2,2));const gy=Hh-40;cx.fillStyle=col[1];cx.fillRect(0,gy,W,40);cx.fillStyle='#ffcf33';cx.fillRect(W/2-50,gy-4,100,6);
+const y=20+(1-alt/H0)*(gy-20-44),x=W/2;cx.save();cx.translate(x,y);if(on&&fuel>0&&run){cx.fillStyle='#ffcf33';cx.beginPath();cx.moveTo(-10,30);cx.lineTo(0,30+18+Math.random()*12);cx.lineTo(10,30);cx.fill()}cx.strokeStyle=INK;cx.lineWidth=3;cx.fillStyle='#fff';cx.beginPath();cx.moveTo(-18,30);cx.lineTo(-26,44);cx.moveTo(18,30);cx.lineTo(26,44);cx.stroke();cx.fillRect(-18,4,36,26);cx.strokeRect(-18,4,36,26);cx.beginPath();cx.arc(0,4,14,Math.PI,0);cx.fill();cx.stroke();cx.fillStyle='#4fb8ee';cx.beginPath();cx.arc(0,2,6,0,7);cx.fill();cx.fillStyle='#ff5a36';cx.fillRect(-18,20,36,6);cx.restore();
+cx.fillStyle='rgba(255,255,255,.92)';cx.fillRect(10,10,170,74);cx.fillStyle=INK;cx.font='bold 15px "Atkinson Hyperlegible",Verdana,sans-serif';cx.fillText('Height: '+alt.toFixed(0)+' m',20,32);cx.fillStyle=v>3?'#c9341a':'#0d9a8a';cx.fillText('Speed: '+v.toFixed(1)+' m/s',20,52);cx.fillStyle=INK;cx.fillText('Fuel',20,74);cx.strokeRect(60,64,108,12);cx.fillStyle=fuel<25?'#ff5a36':'#0d9a8a';cx.fillRect(61,65,Math.max(0,fuel)*1.06,10)};
+const loop=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;const burn=on&&fuel>0;v+=(g-(burn?TH:0))*dt;if(v<-6)v=-6;alt-=v*dt;if(alt>H0){alt=H0;v=Math.max(v,0)}if(burn)fuel-=14*dt;draw();if(alt<=0){alt=0;draw();land();return}raf=requestAnimationFrame(loop)};
+const btn=el.querySelector('#burn');
+const land=()=>{run=false;on=false;tries++;const f=v<3?1:v<6?.5:0;T('land');if(f===1)T('soft');if(f===0)T('crash');best=Math.max(best,f);btn.textContent='Start descent';btn.disabled=tries>=2;
+el.querySelector('#lres').innerHTML=`<p class="fact"><b>${f===1?'Perfect landing!':f>0?'Bumpy, but you made it.':'Crunch! Too fast.'}</b> You touched down at ${v.toFixed(1)} m/s. Falling ${H0} m with no engine, you would hit at about ${ff} m/s here, but about ${fe} m/s on Earth. Weaker gravity means a gentler fall.</p><div class="row">${tries<2?'<button class="btn" id="again">Try again</button>':''}<button class="btn go" id="fin">Collect reward</button></div>`;
+const ag=el.querySelector('#again');if(ag)ag.onclick=()=>{alt=H0;v=0;fuel=100;el.querySelector('#lres').innerHTML='';draw()};el.querySelector('#fin').onclick=()=>{cleanup();done(best)}};
+const start=()=>{if(run||tries>=2||alt<=0&&tries)return;if(alt<=0){alt=H0;v=0;fuel=100}run=true;last=performance.now();btn.textContent='Hold to fire engine';raf=requestAnimationFrame(loop)};
+const down=e=>{e.preventDefault();if(!run){start();return}on=true};const up=()=>{on=false};
+btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointerleave',up);btn.addEventListener('pointercancel',up);btn.addEventListener('contextmenu',e=>e.preventDefault());
+const kd=e=>{if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(!run)start();else on=true}},ku=e=>{if(e.code==='Space'){e.preventDefault();on=false}};
+window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);const ro=new ResizeObserver(()=>{size();draw()});ro.observe(cv);
+const cleanup=()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);ro.disconnect()};draw()};
+
+/* ---------- report ---------- */
+
+const AW_C=['#ffcf33','#ff5a36','#0d9a8a','#4fb8ee'];
+function medal(c){const pts=Array.from({length:10},(_,i)=>{const r=i%2?5:12,a=-Math.PI/2+i*Math.PI/5;return(26+r*Math.cos(a)).toFixed(1)+','+(38+r*Math.sin(a)).toFixed(1)}).join(' ');return`<svg viewBox="0 0 52 64" width="52" height="64" aria-hidden="true"><path d="M14,0 L26,20 L38,0Z" fill="${INK}"/><path d="M18,0 L26,14 L34,0Z" fill="#fff"/><circle cx="26" cy="38" r="22" fill="${c}" stroke="${INK}" stroke-width="3"/><polygon points="${pts}" fill="#fff" stroke="${INK}" stroke-width="2"/></svg>`}
+function teamAwards(){const t=S.tally||{},n=k=>t[k]||0,st=Math.max(1,n('st')),a=alive().length,L=[];
+const add=(ok,w,title,text)=>{if(ok)L.push({w:w+Math.random(),title,text})};
+add(n('p_grueling')/st>=.4,9,'Speed Demons',`Drove at a grueling pace for ${n('p_grueling')} legs. The rover's wheels have filed a complaint.`);
+add(n('p_relaxed')/st>=.5,8,'Sunday Drivers',`Took it easy for ${n('p_relaxed')} legs. Snails were passing you, and that's okay.`);
+add(n('rest')>=3,7,'Professional Nappers',`Stopped to rest ${n('rest')} times. Pillow quality: 10 out of 10.`);
+add(n('r_bare')>=3,8,'Crumb Counters',`Ate bare-bones rations for ${n('r_bare')} legs. Someone was caught licking a granola wrapper.`);
+add(n('starve')>=1,9,'Snack Emergency','Ran completely out of food. The crew started eyeing the rock samples.');
+add(n('r_filling')===st&&st>=4,5,'Five-Star Space Kitchen','Never cut rations once. Everybody ate like royalty.');
+add(n('ford')>=1,7,'Splash Zone','Drove straight into an icy glacier river. Bold. Wet. Very bold.');
+add(n('glow')>=1,9,'Glow-in-the-Dark Club','Kept flying through a solar flare instead of hiding. Real astronauts do not recommend this.');
+add(n('ash')>=1,8,'Ash-tronauts','Drove right through a cloud of volcanic ash or a dust storm. The car wash bill is enormous.');
+add(n('wait')>=2,5,'Patience Pros',`Waited out danger ${n('wait')} times. Mission Control calls that smart.`);
+add(n('sling')>=1,7,'Slingshot Champions','Used a planet\'s gravity to fling the ship faster. Free speed!');
+add(n('tape')>=2,7,'Duct Tape Wizards',`Fixed things with tape and hope ${n('tape')} times.`);
+add(n('rescue')>=1,9,'Mission Control\'s Favorite Customers',`Needed ${n('rescue')} emergency rescue${n('rescue')>1?'s':''}. They know you by name now.`);
+add((t.minHull??100)<30,6,'Held Together by Hope',`The hull dropped to ${Math.max(0,Math.round(t.minHull))}%. It still mostly counts as a ship.`);
+add(S.hull>=90,6,'Showroom Condition',`Finished with the hull at ${Math.round(S.hull)}%. Not a scratch. Suspicious.`);
+add(n('land')>=1&&n('soft')===n('land'),8,'Feather Landers','Every landing was softer than a marshmallow.');
+add(n('crash')>=1,8,'Crater Makers',`Made ${n('crash')} brand-new crater${n('crash')>1?'s':''} while landing. Geologists thank you for the extra data.`);
+add(n('spent')>(S.startMoney||1e9)*1.2,6,'Big Spenders',`Spent ${n('spent')} credits at supply shops. The gift shop sends its thanks.`);
+add(S.money>=400,6,'Credit Hoarders',`Finished with ${S.money} unspent credits. Saving up for a house on the Moon?`);
+add(n('med')>=3,6,'Band-Aid Brigade',`Used ${n('med')} medkits. The first-aid box is empty and sad.`);
+add(n('right')>=4&&n('wrong')===0,10,'Big Brains','Every question right on the first try!');
+add((t.best||0)>=5&&n('wrong')>0,9,'Hot Streak',`Got ${t.best} questions in a row right on the first try.`);
+add(n('comeback')>=2,6,'Comeback Kids',`Fixed ${n('comeback')} wrong answers on the second try. Never give up.`);
+add(n('perfect')>=3,8,'Mini-Game Monsters',`Perfect scores on ${n('perfect')} mini-games.`);
+add(n('flop')>=2,6,'Button Mashers',`Scored zero on ${n('flop')} mini-games. A bold strategy.`);
+add(n('fossil')+n('comet')>=2,5,'Eagle Eyes','Spotted fossils and comets along the way.');
+add(n('quake')>=2,7,'Shake, Rattle and Roll',`Survived ${n('quake')} earthquakes. Plate boundaries are noisy neighbors.`);
+add(a===S.crew.length&&S.why==='complete',6,'Nobody Left Behind','The whole crew made it to the very end.');
+L.sort((x,y)=>y.w-x.w);const out=L.slice(0,4);
+if(out.length<2)out.push({title:'Certified Planet Hoppers',text:`Visited ${S.reached} stop${S.reached===1?'':'s'} and lived to tell the tale.`});
+return out}
+function yearbook(){const T2={home:['Most Dramatic Exit','Got flown home in the middle of the mission. Will tell this story forever.'],glow:['Most Likely to Glow in the Dark','Stayed out in a solar flare. Night lights are no longer needed.'],snack:['Worst Snack Judgment','Ate the mystery trail mix. Regrets everything.'],sun:['Most Likely to Forget Sunscreen','Spent noon outside when the Sun was highest. Now matches the Mars rocks.'],float:['Most Likely to Float Upside Down','Got space sick in zero gravity. Which way is up?'],med:['Med Bay Frequent Flyer','Used the most medkits on the crew.']};
+const LEAD={commander:['Most Likely to Say "Because I Said So"','Led the crew with total confidence.'],geologist:['Most Likely to Lick a Rock','For science, of course.'],astronomer:['Most Likely to Name a Star After Themself','Spent the whole trip staring at the sky.'],engineer:['Most Likely to Fix It With a Spoon','Can repair anything with whatever is nearby.'],medic:['Most Likely to Bandage a Robot','Nobody gets a scratch on this watch.']};
+const FB=shuffle([['Loudest Road-Trip Singer','Knew every word. Sang every word.'],['Best Space Hair','Zero gravity, maximum volume.'],['Most Likely to Wave at Aliens','Just in case.'],['Snack Hoarder Supreme','Somehow always had one more granola bar.'],['Champion Window Starer','Watched every single kilometer go by.'],['Most Likely to Bring a Pet Rock','Named it Pangaea.'],['Best Zero-Gravity Dance Moves','Invented the moonwalk on the actual Moon.'],['Most Likely to Ask "Are We There Yet?"','Asked 4,000 times. We were not there yet.'],['Official Mission Selfie Taker','Got a selfie at every stop.'],['Most Likely to Get Lost in a Crater','Took a wrong turn on purpose. Probably.']]);
+const used=new Set();return S.crew.map((m,i)=>{const tags=m.tags||[];const order=['home','glow','snack','sun','float'].filter(k=>tags.includes(k));if(tags.filter(k=>k==='med').length>=2)order.push('med');let pick=order.map(k=>T2[k]).find(x=>!used.has(x[0]));if(!pick&&i===0&&!used.has(LEAD[S.prof][0]))pick=LEAD[S.prof];if(!pick)pick=FB.find(x=>!used.has(x[0]));used.add(pick[0]);return{m,title:pick[0],text:pick[1],c:AW_C[i%4]}})}
+function finish(why){S.screen='report';S.why=why;show('report')}
+function vReport(){const a=alive().length;const score=Math.max(0,S.pts+a*100+Math.round(S.hull)+Math.floor(S.money/5));S.final=score;
+const rank=score<700?'Space Cadet':score<1400?'Field Scientist':score<2200?'Expedition Leader':'Planetary Pioneer';
+const msg={complete:`The ${S.rover} completed the whole route!`,early:'Mission wrapped up early.',time:'Class time ran out, so the crew radioed home.',fuel:'The rover ran out of fuel and the mission ended.',o2:'The ship ran out of oxygen and had to turn back.',hull:'The hull failed and the mission was called off.',crew:'Every crew member was flown home. Mission over.'}[S.why]||'';
+const topics=Object.keys(S.stats).filter(t=>t!=='mini');const mini=S.stats.mini;
+app.innerHTML=`<div class="wrap"><div class="topbar"><h1>Mission report</h1><div class="row"><button class="btn go" id="again">Play again</button><button class="btn" id="home">Title screen</button></div></div><div class="rep"><div class="panel"><p class="kick">${esc(S.set.title)} · ${esc(msg)}</p><div class="row" style="gap:16px;align-items:center">${S.look?avatar(S.look,96):''}<div><div class="score">${score}</div><h2>${rank}</h2></div></div><p>${S.reached} of ${S.route.length} stops reached in ${S.day} days (${dateStr()}).</p><div class="sup" style="grid-template-columns:minmax(0,1fr) max-content"><span>Science points</span><span class="num">${S.pts}</span><span>Crew still on the mission (${a} × 100)</span><span class="num">${a*100}</span><span>Hull condition</span><span class="num">${Math.round(S.hull)}</span><span>Credits left (÷ 5)</span><span class="num">${Math.floor(S.money/5)}</span></div><h3 style="margin-top:16px">Crew yearbook</h3><div class="yb">${yearbook().map(y=>`<div class="ybc">${y.m===S.crew[0]&&S.look?`<div style="width:44px">${avatar(S.look,44)}</div>`:`<div class="ava" style="background:${y.c};${y.c==='#ffcf33'?'color:'+INK:''}">${esc(y.m.name.charAt(0).toUpperCase())}</div>`}<div><div class="nm">${esc(y.m.name)}</div><b>${esc(y.title)}</b><p>${esc(y.text)}</p></div></div>`).join('')}</div></div>
+<div class="panel"><h2>Superlatives</h2><p class="small mute">Earned by how your crew played.</p>${teamAwards().map((w,i)=>`<div class="aw">${medal(AW_C[i%4])}<div><b>${esc(w.title)}</b><p>${esc(w.text)}</p></div></div>`).join('')}</div>
+<div class="panel full"><div class="know"><div><h2>What you knew</h2><p class="small mute">First-try answers by topic. Share this with your teacher.</p>${topics.length?topics.map(t=>{const s=S.stats[t],p=Math.round(s.c/s.n*100);return`<div class="trow"><b>${TOPICS[t]||t}</b><div class="bar"><i class="${p<50?'lo':''}" style="width:${p}%"></i></div><span class="num">${s.c}/${s.n}</span></div>`}).join(''):'<p>No questions answered yet.</p>'}${mini?`<div class="trow"><b>Mini-games won</b><div class="bar"><i style="width:${mini.c/mini.n*100}%"></i></div><span class="num">${mini.c}/${mini.n}</span></div>`:''}</div><div>
+<h3>Field journal</h3>${S.notes.length?`<ol class="notes small">${S.notes.map(n=>`<li><b>${esc(n.n)}:</b> ${esc(n.f)}</li>`).join('')}</ol>`:'<p class="small">No notes recorded.</p>'}</div></div></div></div></div>`;
+$('#again').onclick=()=>{S=null;PREP=null;show('crew')};$('#home').onclick=()=>{S=null;vTitle()}}
+
+
+/* ---------- publishing settings into the game ---------- */
+const BASEURL='https://claude.ai/artifact/Mgk2Wrbc9mf8iCzLeM37GP';
+let linkMsg='';
+const IN_CLAUDE=!!window.claude?.use;
+const linkFor=id=>(IN_CLAUDE?BASEURL:location.href.split('#')[0])+'#'+id;
+function onTitle(){return!S&&$('#start')&&!$('#links')}
+function buildHtml(next){const reset=(document.head.querySelector('style')||{}).textContent||'';
+const html='<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+reset+'</style></head><body>'+
+'<title>Planet Trail</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bungee&display=swap" rel="stylesheet">\n<style id="pt-style">'+document.getElementById('pt-style').textContent+'</style>\n\n<div id="app"><div class="wrap"><h1>Planet Trail</h1><p>Loading your expedition…</p><p style="max-width:560px">If this message does not go away, the website you opened this on is blocking the game from running. Download the file (look for a Download button) and open it in Chrome, or ask your teacher for a different link.</p></div></div>\n<div id="modal" hidden></div>\n<script type="application/json" id="pt-cfg">'+JSON.stringify(next).replace(/</g,'\\u003c')+'<\/script>\n<script>'+SRC+'<\/script>\n</body></html>';return html}
+async function publishCfg(next,okMsg){const art=IN_CLAUDE?await claude.use('artifact'):null;if(!art)throw{code:'unavailable'};const html=buildHtml(next);linkMsg=okMsg;await art.publish(html)}
+async function exportFile(next){const html=buildHtml(next),name='planet-trail.html';const dl=IN_CLAUDE?await claude.use('downloads'):null;if(dl){await dl.save({filename:name,data:html});return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function drawLinks(){const el=$('#links');if(!el)return;const ids=Object.keys(CFG.classes).sort((a,b)=>String(CFG.classes[a].name).localeCompare(String(CFG.classes[b].name)));
+el.innerHTML=`<h2>Publish for students</h2><p class="small">Publishing builds these settings into the game, so students get them with no sign-in. The page reloads after each publish. Students who have the game open already get the new version when they reload.</p>
+<div class="row"><button class="btn go" id="pub-def">Make these settings the default</button><span class="small mute">${CFG.def?'Used by the plain game link.':'Right now the plain link uses the built-in 45-minute setup.'}</span></div>
+<h3 style="margin-top:16px">Class links</h3><p class="small">Save these settings under a class name to get a separate link for that class. Saving with a name that already exists replaces that class's settings.</p>
+<div class="row" style="align-items:flex-end"><label class="small" style="flex:1 1 220px"><b>Class name</b><input type="text" id="cl-name" maxlength="40" placeholder="Period 3"></label><button class="btn go" id="cl-save">Save class link</button></div>
+${ids.length?`<div class="scroll" style="margin-top:10px"><table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="text-align:left"><th>Class</th><th>Student link</th><th></th></tr>${ids.map(id=>`<tr style="border-top:2px solid #e4e0f0"><td style="padding:8px 4px"><b>${esc(CFG.classes[id].name)}</b></td><td style="overflow-wrap:anywhere;font-size:14px">${esc(linkFor(id))}</td><td style="white-space:nowrap"><button class="btn small" data-copy="${esc(id)}">Copy link</button> <button class="btn small" data-edit="${esc(id)}">Edit</button> <button class="btn small" data-del="${esc(id)}">Delete</button></td></tr>`).join('')}</table></div>`:'<p class="small mute">No class links yet.</p>'}
+<label class="check" style="margin-top:12px"><input type="checkbox" id="cl-lock" ${CFG.lock?'checked':''}><span>Hide the Teacher setup button from students. You can always reach it at <b>${esc(linkFor('teacher'))}</b>. Takes effect the next time you publish.</span></label>
+<p class="small" id="cl-msg" aria-live="polite" style="font-weight:700">${esc(linkMsg)}</p>
+<h3 style="margin-top:16px">Play outside Claude</h3><p class="small">If your school blocks claude.ai, download the game as one file with these settings and class links built in. Put it on a website your students can reach, like Google Sites or your class website, or open it straight from a computer. It needs no internet once it is open.</p><div class="row"><button class="btn" id="dl">Download game file</button><span class="small mute" id="dlmsg"></span></div>`;
+const msg=t=>{linkMsg=t;$('#cl-msg').textContent=t};
+const lock=()=>$('#cl-lock').checked?1:0;
+const run=async(next,ok,btn)=>{btn.disabled=true;msg('Publishing…');try{await publishCfg(next,ok)}catch(e){btn.disabled=false;msg(e&&e.code==='unavailable'?'Publishing works when the game is open in Claude. Until then, use the settings code below.':e&&(e.code==='not_granted'||e.code==='not_writer')?'Only the game\'s owner or editors can publish settings.':e&&e.code==='conflict'?'Someone else just published. The page will reload; try again after.':'Publishing did not work. Try again in a moment.')}};
+const set=()=>JSON.parse(JSON.stringify(SET));
+$('#dl').onclick=async()=>{const m=$('#dlmsg');try{await exportFile({...CFG,v:Date.now(),def:set(),lock:lock()});m.textContent='Saved as planet-trail.html.'}catch(e){m.textContent=e&&e.code==='unavailable'?'Downloads are not available here. Open the game in a browser on a computer.':e&&(e.code==='declined'||e.code==='dismissed'||e.code==='aborted')?'Download canceled.':'The download did not work. Try again.'}};
+$('#pub-def').onclick=e=>run({...CFG,v:Date.now(),def:set(),lock:lock()},'Published! These settings are now the default for everyone.',e.target);
+$('#cl-save').onclick=e=>{const name=$('#cl-name').value.trim(),id=slug(name);if(!id||id==='teacher'){msg('Type a class name first, like "Period 3".');return}run({...CFG,v:Date.now(),lock:lock(),classes:{...CFG.classes,[id]:{name,set:set()}}},'Published! Student link for '+name+': '+linkFor(id),e.target)};
+el.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const u=linkFor(b.dataset.copy);try{await navigator.clipboard.writeText(u);msg('Copied: '+u)}catch(e){msg('Copy this link: '+u)}});
+el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const c=CFG.classes[b.dataset.edit];if(!c)return;SET=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(JSON.stringify(c.set)));linkMsg=`Loaded "${c.name}". Change anything, then save it again with the same class name.`;vSetup();$('#cl-name').value=c.name;window.scrollTo(0,0)});
+el.querySelectorAll('[data-del]').forEach(b=>{let armed=0;b.onclick=()=>{if(!armed){armed=1;b.textContent='Tap again to delete';return}const cl={...CFG.classes};const nm=cl[b.dataset.del]?.name||'';delete cl[b.dataset.del];run({...CFG,v:Date.now(),lock:lock(),classes:cl},'Deleted the class link for '+nm+'.',b)}})}
+window.addEventListener('hashchange',()=>{SET=load();if(onTitle())vTitle()});
+(async()=>{if(!window.claude?.use)return;try{const user=await claude.use('user');CANEDIT=user?await user.canEdit():false}catch(e){CANEDIT=false}if(onTitle())vTitle()})();
+
+/* ---------- boot ---------- */
+window.claude?.hot?.snapshot?.(()=>({S,SET,linkMsg,setup:!!$('#links')}));
+const start=(d)=>{if(d&&d.SET)SET=d.SET;if(d&&d.setup){linkMsg=d.linkMsg||'';vSetup();return}if(d&&d.S&&d.S.screen){S=d.S;show(S.screen==='report'?'report':'game')}else vTitle()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body></html>
